@@ -1,10 +1,8 @@
 ---
-summary: "MariaDB 10.3.27, root’u boş parolayla içeri alıyor; bayrağı bulmak için htb veritabanını incele."
+summary: "root kullanıcısına şifresiz açık bir MariaDB."
 techniques: ["MySQL/MariaDB servis tespiti", "Parolasız root olarak giriş", "Veritabanlarını, tabloları ve satırları listeleme"]
 ---
 
-Sequel, `3306/tcp` üzerinde **MariaDB 10.3.27** sunuyor ve `root` veritabanı kullanıcısının **parolası yok**.
+`3306/tcp` üzerinde MySQL uyumlu bir servis vardı; `mysql-info` scripti bunun MariaDB 10.3.27 olduğunu gösterdi. `root` ile, şifreyi boş bırakarak bağlandım ve içeri aldı.
 
-**Ne öğretiyor:** `mysql` istemcisiyle bağlanmak, ardından hassas veriyi bulmak için `SHOW DATABASES`, `USE`, `SHOW TABLES` ve `SELECT` adımlarından geçmek — ileride her veritabanı bulgusunda ihtiyaç duyacağınız temel SQL.
-
-**Çözüm:** güçlü bir root parolası belirleyin, uzaktan root girişini kaldırın ve veritabanını localhost’a bağlayın.
+`SHOW DATABASES` ile `htb` veritabanını buldum, `SHOW TABLES` ile `config` tablosunu. Bayrak `id = 5` satırındaydı. Önce bütün tabloyu döktüm, sonra sadece o satırı seçtim; sorguyla aradığımı daraltmak bana iyi alıştırma oldu.

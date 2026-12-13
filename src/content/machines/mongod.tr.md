@@ -1,10 +1,8 @@
 ---
-summary: "Erişim kontrolü kapalı MongoDB 3.6.8: mongosh ile bağlan ve flag koleksiyonunu oku."
+summary: "Erişim kontrolü kapalı bir MongoDB, mongosh ile okunan bayrak."
 techniques: ["27017/tcp üzerindeki MongoDB’yi tespit etme", "mongosh ile bağlanma", "Veritabanlarını ve koleksiyonları listeleme"]
 ---
 
-Mongod, `27017/tcp` üzerinde **erişim kontrolü kapalı** bir **MongoDB 3.6.8** sunuyor — sunucu bağlanırken bu konuda uyarı bile veriyor. `sensitive_information` adlı bir veritabanında `flag` koleksiyonu duruyor.
+Bu makinede beni en çok uğraştıran şey açık değil, araçtı. Sunucu eski bir MongoDB 3.6.8'di, ona uyan bir istemci sürümü bulmam gerekti; `mongosh` 2.3.2'yi indirip onunla `27017`'ye bağlandım.
 
-**Ne öğretiyor:** NoSQL keşfi (`show dbs`, `use`, `show collections`, `find()`) ve istemci/sunucu sürüm uyumluluğu üzerine pratik bir ders: bu sunucuyla konuşmak için daha eski bir shell sürümü gerekti.
-
-**Çözüm:** kimlik doğrulamayı açın, veritabanını localhost’a veya özel bir arayüze bağlayın ve internetten uzak tutun.
+Bağlanınca sunucu, erişim kontrolünün kapalı olduğunu kendisi söyledi. `show dbs` ile `sensitive_information` veritabanını buldum, içinde `flag` koleksiyonu vardı; `db.flag.find()` ile okudum. Doğru sürümü bulmak bayraktan daha zor geldi ama öğretici oldu.

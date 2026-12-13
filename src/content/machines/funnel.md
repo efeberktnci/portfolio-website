@@ -9,13 +9,11 @@ completed: "2026-11-17"
 rootOwned: true
 tools: ["nmap", "ftp", "ssh", "psql"]
 officialUrl: "https://app.hackthebox.com/starting-point"
-summary: "Anonymous FTP leaks a default-password policy, SSH works with it, and a local tunnel exposes PostgreSQL."
+summary: "A password policy left on FTP, SSH, and PostgreSQL reached through a tunnel."
 tags: ["linux", "nmap", "ftp", "postgresql", "authentication"]
 techniques: ["Anonymous FTP enumeration", "Password spraying a default password", "SSH access", "Local port forwarding", "PostgreSQL enumeration"]
 ---
 
-Funnel starts with **anonymous FTP** holding an internal email and a password-policy PDF that reveals the default password. One user never changed it, which gives **SSH** access. On the box, **PostgreSQL** listens only on localhost, so an **SSH local port forward** brings it to the attacker machine.
+One of the longest chains in Starting Point, and every step unlocked the next. Anonymous FTP had a `mail_backup` folder with a welcome email and `password_policy.pdf`. The email gave me five usernames, the PDF a default password for new users.
 
-**What it teaches:** credential hygiene failures, and tunnelling — reaching services that are only exposed internally.
-
-**The fix:** force password changes on first login, keep internal documents off anonymous shares, and require database authentication even on localhost.
+I sprayed that password against SSH with Hydra to see if anyone still used it; `christine` hadn't changed it. Once in, `ss -tl` showed PostgreSQL listening only on `127.0.0.1`. This was the first time I really built an SSH tunnel (`ssh -L 1234:127.0.0.1:5432`) and connected with `psql` from my own machine. The flag was in the `flag` table of the `secrets` database. Watching the tunnel come up and the connection go through was the most satisfying moment on this box.

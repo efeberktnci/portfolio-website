@@ -1,10 +1,8 @@
 ---
-summary: "vsFTPd 3.0.3 üzerindeki anonim FTP, bayrak dosyasını isteyen herkese veriyor."
+summary: "Anonim girişe açık bir FTP sunucusu ve içinde bekleyen bayrak."
 techniques: ["Servis ve sürüm tespiti", "Anonim FTP girişi", "get ile dosya indirme"]
 ---
 
-Fawn, `21/tcp` üzerinde **anonim giriş** açık bir **vsFTPd 3.0.3** çalıştırıyor ve bayrak paylaşımın kök dizininde duruyor.
+Taramada `21/tcp` üzerinde `vsFTPd 3.0.3` çıktı. FTP'ye `anonymous` ile bağlanmayı denedim ve kabul etti.
 
-**Ne öğretiyor:** bir taramadan sürüm bilgisinin nasıl okunacağı, FTP oturumlarının nasıl işlediği (`ls`, `get`, `bye`) ve anonim erişimin neden tek başına bir bulgu olduğu — o dizindeki her dosya herkese açıktır.
-
-**Çözüm:** anonim FTP’yi kapatın; daha iyisi, FTP yerine SFTP kullanın.
+`ls` ile baktığımda tek dosya `flag.txt`'ti; `get flag.txt` ile indirip açtım. Makine kısaydı ama anonim FTP'yi her seferinde denemem gerektiğini burada aklıma yazdım. Sonraki makinelerde, Crocodile'da ve Funnel'da, gerçekten işe yaradı.

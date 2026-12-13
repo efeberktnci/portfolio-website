@@ -9,13 +9,11 @@ completed: "2026-11-06"
 rootOwned: true
 tools: ["smbclient"]
 officialUrl: "https://app.hackthebox.com/starting-point"
-summary: "A Windows host with an SMB share that allows null sessions — list shares, walk in, take the file."
+summary: "An SMB share that lets you in without a password, with user folders inside."
 tags: ["windows", "smb"]
 techniques: ["Listing SMB shares with smbclient", "Null-session access to a share", "Downloading files over SMB"]
 ---
 
-Dancing is a **Windows** machine exposing **SMB**. Listing shares reveals `ADMIN$`, `C$`, `IPC$` and a custom `WorkShares` share — and that last one opens without any credentials.
+My first look at a Windows box over SMB. `smbclient -L` listed four shares: `ADMIN$`, `C$`, `IPC$` and `WorkShares`. The first two denied access and `IPC$` had nothing to browse.
 
-**What it teaches:** SMB enumeration with `smbclient`, the difference between administrative shares and user-created ones, and how a careless share permission leaks user folders.
-
-**The fix:** remove guest/anonymous access from shares and grant permissions per user or group.
+I connected to `WorkShares` with `-N`, no password, and found `Amy.J` and `James.P` folders. It felt a bit strange, like opening someone else's folder; `flag.txt` was inside `James.P` and I pulled it with `get`.

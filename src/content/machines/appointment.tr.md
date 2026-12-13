@@ -1,10 +1,8 @@
 ---
-summary: "Güvensiz SQL üzerine kurulmuş bir giriş formu: admin'# parola kontrolünü yorum satırına çeviriyor."
+summary: "SQL injection ile şifresiz giriş: admin'#."
 techniques: ["Giriş formunu tespit etme", "SQL enjeksiyonuyla giriş atlatma", "Sorguyu yorumlarla kesme"]
 ---
 
-Appointment, giriş formu SQL sorgusunu metin birleştirerek oluşturan bir web uygulaması barındırıyor. Kullanıcı adına `admin'#` yazmak metni kapatıyor ve parola koşulunu yorum satırına çeviriyor; uygulama `admin` olarak oturum açıyor.
+Karşımda düz bir giriş formu vardı. Kullanıcı adına `admin'#` yazdım, şifreye rastgele bir şey.
 
-**Ne öğretiyor:** klasik SQL enjeksiyonu ile kimlik doğrulama atlatma ve SQL yorum sözdiziminin (`#`, `--`) sorgunun mantığını nasıl değiştirdiği.
-
-**Çözüm:** parametreli sorgular / hazır ifadeler (prepared statements); asla metin birleştirme değil.
+Tırnak kullanıcı adı metnini kapatıyor, `#` de MySQL'de satırın geri kalanını, yani şifre kontrolünü yorum satırına çeviriyor. Giriş başarılı oldu ve bayrak sayfada çıktı. SQL injection'ı daha önce okumuştum ama kendi elimle çalıştığını görmek bambaşkaydı.

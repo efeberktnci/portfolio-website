@@ -1,10 +1,8 @@
 ---
-summary: "Anonim FTP varsayılan parola politikasını sızdırıyor, SSH bu parolayla açılıyor ve yerel bir tünel PostgreSQL’i ortaya çıkarıyor."
+summary: "FTP’de unutulan bir şifre politikası, SSH ve tünelle açılan PostgreSQL."
 techniques: ["Anonim FTP keşfi", "Varsayılan parolayla password spraying", "SSH erişimi", "Yerel port yönlendirme", "PostgreSQL keşfi"]
 ---
 
-Funnel, içinde bir şirket içi e-posta ve varsayılan parolayı açığa çıkaran bir parola politikası PDF’i bulunan **anonim FTP** ile başlıyor. Kullanıcılardan biri parolasını hiç değiştirmemiş ve bu **SSH** erişimi sağlıyor. Makinede **PostgreSQL** yalnızca localhost’u dinliyor; bir **SSH yerel port yönlendirmesi** onu saldırgan makinesine taşıyor.
+Starting Point'te en çok adım içeren makinelerden biriydi ve her adım bir sonrakini açıyordu. Anonim FTP'de `mail_backup` klasöründe bir karşılama e-postası ve `password_policy.pdf` buldum. E-postada beş kullanıcı adı, PDF'te de yeni kullanıcılar için varsayılan bir şifre vardı.
 
-**Ne öğretiyor:** kimlik bilgisi hijyenindeki hatalar ve tünelleme — yalnızca içeriye açık servislere erişme.
-
-**Çözüm:** ilk girişte parola değişikliğini zorunlu kılın, şirket içi belgeleri anonim paylaşımlardan uzak tutun ve localhost’ta bile veritabanı kimlik doğrulamasını zorunlu tutun.
+Bu şifrenin hâlâ biri tarafından kullanılıp kullanılmadığını Hydra ile SSH'ye karşı denedim; `christine` hâlâ değiştirmemişti. İçeri girince `ss -tl` ile PostgreSQL'in sadece `127.0.0.1`'de dinlediğini gördüm. İlk kez gerçekten bir SSH tüneli kurdum (`ssh -L 1234:127.0.0.1:5432`) ve kendi makinemden `psql` ile bağlandım. `secrets` veritabanındaki `flag` tablosunda bayrak vardı. Tüneli kurup bağlantının geldiğini görmek bu makinedeki en tatmin edici an oldu.

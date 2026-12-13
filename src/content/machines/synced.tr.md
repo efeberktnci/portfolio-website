@@ -1,10 +1,8 @@
 ---
-summary: "Bir rsync servisi anonim bir \"public\" modülü sunuyor — listele ve bayrağı kopyala."
+summary: "Anonim “public” modülü açık bir rsync sunucusu."
 techniques: ["rsync modüllerini listeleme", "Anonim rsync erişimi", "rsync ile uzak dosyaları kopyalama"]
 ---
 
-Synced, `873/tcp` üzerinde bir **rsync servisi** çalıştırıyor. Modüllerini sormak, anonim paylaşım olarak tanımlanan `public` modülünü gösteriyor ve bayrak içinde duruyor.
+rsync'i daha önce sadece dosya kopyalamak için biliyordum, sunucu olarak çalışabildiğini burada öğrendim. `rsync --list-only rsync://<target-ip>/` ile, kullanıcı adı vermeden modülleri listeledim ve anonim paylaşım olarak tanımlanmış `public` modülü çıktı.
 
-**Ne öğretiyor:** rsync’in servis (daemon) modunun adlandırılmış modülleri nasıl yayımladığı ve kimlik bilgisi olmadan dosyaların nasıl listelenip çekileceği — anonim FTP veya SMB ile aynı örüntü, daha az bilinen bir protokolde.
-
-**Çözüm:** her modül için kimlik doğrulamayı zorunlu kılın (`auth users` + `secrets file`) ve hangi makinelerin bağlanabileceğini kısıtlayın.
+Hiçbir şey indirmeden önce içine baktım, kökte `flag.txt` vardı. Sonra tek komutla kendi dizinime kopyalayıp `cat` ile okudum. Önce listeleyip sonra almak, burada edindiğim küçük ama iyi bir alışkanlık oldu.
