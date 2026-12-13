@@ -10,12 +10,10 @@ rootOwned: true
 techniques: ["Anonymous FTP access", "Retrieving files with credentials", "Web directory enumeration", "Reusing leaked credentials on a login page"]
 tools: ["nmap", "ftp", "gobuster"]
 officialUrl: "https://app.hackthebox.com/starting-point"
-summary: "Anonymous FTP leaks a username and password list that opens a web login found by enumeration."
+summary: "A user list from anonymous FTP and a login page found with Gobuster."
 tags: ["linux", "nmap", "ftp", "authentication", "web-enumeration"]
 ---
 
-Crocodile chains two services. **Anonymous FTP** exposes files containing usernames and passwords; **web enumeration** finds a login page on the Apache site; the leaked credentials open it.
+This one needed me to connect two services, and I liked that. The scan showed FTP (`vsftpd 3.0.3`) and Apache, and nmap flagged anonymous FTP. Fawn had taught me to look there first, so I did, and pulled down `allowed.userlist` and `allowed.userlist.passwd`.
 
-**What it teaches:** that findings rarely live alone — you collect information from one service and use it against another.
-
-**The fix:** no anonymous FTP, never store credentials in shared files, and enforce unique strong passwords.
+But there was nowhere to use them yet. Running Gobuster with `-x php` turned up `login.php`. The list had an `admin` account, and its password got me in. Neither service was enough on its own; the path only appeared once I put the two side by side.

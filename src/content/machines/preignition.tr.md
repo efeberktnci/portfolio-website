@@ -1,10 +1,8 @@
 ---
-summary: "Bir nginx sitesinde dizin kaba kuvveti, varsayılan kimlik bilgileriyle açılan bir yönetim paneli ortaya çıkarıyor."
+summary: "Dizin taramasıyla bulunan bir admin paneli."
 techniques: ["Gobuster ile web dizin keşfi", "Gizli admin.php dosyasını bulma", "Varsayılan kimlik bilgileriyle giriş"]
 ---
 
-Preignition, `80/tcp` üzerinde varsayılan görünümlü bir **nginx 1.14.2** sayfası sunuyor. **Gobuster** ile yolları kaba kuvvetle denemek `/admin.php`’yi buluyor: varsayılan kimlik bilgilerini kabul eden bir yönetim konsolu.
+`80/tcp` üzerinde `nginx 1.14.2` vardı ama ana sayfada işe yarar bir şey yoktu. İlk kez burada `gobuster dir` çalıştırdım, `dirb/common.txt` listesiyle.
 
-**Ne öğretiyor:** görünen web sitesinin nadiren sitenin tamamı olduğunu — gizli yollar kelime listeleriyle bulunur ve yönetim panelleri yüksek değerli hedeflerdir.
-
-**Çözüm:** yönetim arayüzlerini herkese açmayın, varsayılan kimlik bilgilerini değiştirin ve yönetim yollarını web sunucusu seviyesinde IP veya kimlik doğrulamayla kısıtlayın.
+`/admin.php` `200` döndü. Sayfayı açınca bir Admin Console girişi çıktı, giriş yapınca bayrak ekrandaydı. Gözle görünmeyen bir sayfanın bir kelime listesiyle bulunabilmesi, web'e bakışımı biraz değiştirdi; Gobuster'ı sonra Crocodile'da ve Three'de de kullandım.

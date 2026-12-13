@@ -1,10 +1,8 @@
 ---
-summary: "Web sitesinin arkasında yazılabilir, S3 uyumlu bir bucket var — bir PHP dosyası yükle, çalışsın."
+summary: "Yazılabilir bir S3 bucket’ı ve web sunucusunda çalışan PHP."
 techniques: ["Sanal host keşfi", "AWS CLI ile S3 kullanımı", "Yazılabilir bir bucket’a dosya yükleme", "Web sunucusu üzerinden komut çalıştırma"]
 ---
 
-Three’nin web sitesi, **sanal host keşfiyle** (`s3.thetoppers.htb`) bulunan **S3 uyumlu bir bucket**’tan sunuluyor. Bucket **kimlik bilgisi olmadan yazılabilir** ve yüklenen her şey PHP web sunucusu tarafından sunuluyor — ve çalıştırılıyor.
+Bulutla ilgili ilk makinemdi. Sitenin `thetoppers.htb` olduğunu görüp `/etc/hosts`'a ekledim, sonra Gobuster ile sanal host taradım ve `s3.thetoppers.htb` çıktı. Sitenin dosyaları bu S3 uyumlu bucket'tan geliyordu.
 
-**Ne öğretiyor:** alt alan adı/vhost keşfi, AWS CLI’ı özel bir uç noktaya karşı kullanma ve herkese açık yazma erişimi şeklindeki bulut yanlış yapılandırması.
-
-**Çözüm:** en az yetki ilkesine uygun IAM politikalarıyla özel bucket’lar kullanın ve bir depolama bucket’ının asla çalıştırılabilir bir web kökü olarak da kullanılmasına izin vermeyin.
+AWS CLI'yi kendi endpoint'ine yönlendirince bucket'ı kimlik bilgisi olmadan listeleyebildim, sonra yazabildiğimi de gördüm. Küçük bir PHP dosyası yükleyip tarayıcıdan çağırınca sunucu onu çalıştırdı. Bir depolama alanının aynı zamanda çalıştırılabilir web kökü olması, bulut hatalarının ne kadar tehlikeli olabildiğini bana iyi gösterdi.

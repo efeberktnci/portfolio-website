@@ -9,13 +9,11 @@ completed: "2026-11-06"
 rootOwned: true
 tools: ["ftp"]
 officialUrl: "https://app.hackthebox.com/starting-point"
-summary: "Anonymous FTP on vsFTPd 3.0.3 hands out the flag file to anyone who asks."
+summary: "An FTP server open to anonymous login, with the flag waiting inside."
 tags: ["linux", "ftp"]
 techniques: ["Service and version detection", "Anonymous FTP login", "Downloading files with get"]
 ---
 
-Fawn runs **vsFTPd 3.0.3** on `21/tcp` with **anonymous login** enabled, and the flag sits in the share's root.
+The scan showed `vsFTPd 3.0.3` on `21/tcp`. I tried logging in to FTP as `anonymous` and it let me in.
 
-**What it teaches:** how to read version information from a scan, how FTP sessions work (`ls`, `get`, `bye`), and why anonymous access is a finding on its own — any file in that directory is public.
-
-**The fix:** turn off anonymous FTP, or better, replace FTP with SFTP.
+`ls` showed a single file, `flag.txt`; I pulled it with `get flag.txt` and opened it. Short box, but this is where I made a mental note to always try anonymous FTP. It paid off later on Crocodile and Funnel.

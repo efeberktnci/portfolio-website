@@ -1,10 +1,8 @@
 ---
-summary: "Null oturuma izin veren bir SMB paylaşımına sahip Windows makinesi — paylaşımları listele, içeri gir, dosyayı al."
+summary: "Şifresiz girilen bir SMB paylaşımı, içinde kullanıcı klasörleri."
 techniques: ["smbclient ile SMB paylaşımlarını listeleme", "Paylaşıma null oturumla erişim", "SMB üzerinden dosya indirme"]
 ---
 
-Dancing, **SMB** servisini dışarıya açan bir **Windows** makinesi. Paylaşımları listelemek `ADMIN$`, `C$`, `IPC$` ve özel bir `WorkShares` paylaşımını gösteriyor — sonuncusu hiçbir kimlik bilgisi olmadan açılıyor.
+İlk kez bir Windows makinesine SMB üzerinden baktım. `smbclient -L` ile dört paylaşım listeledim: `ADMIN$`, `C$`, `IPC$` ve `WorkShares`. İlk ikisi erişim reddetti, `IPC$` da gezilebilir bir şey vermedi.
 
-**Ne öğretiyor:** `smbclient` ile SMB keşfi, yönetimsel paylaşımlarla kullanıcıların oluşturduğu paylaşımlar arasındaki fark ve dikkatsiz bir paylaşım izninin kullanıcı klasörlerini nasıl sızdırdığı.
-
-**Çözüm:** paylaşımlardan misafir/anonim erişimi kaldırın ve izinleri kullanıcı veya grup bazında verin.
+`WorkShares`'e `-N` ile, yani şifresiz bağlandım ve içinde `Amy.J` ve `James.P` klasörleri vardı. Başkasının klasörünü açıyormuşum gibi tuhaf bir his oldu; `James.P`'nin içinde `flag.txt` vardı, `get` ile aldım.
