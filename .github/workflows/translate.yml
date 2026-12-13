@@ -19,17 +19,26 @@ concurrency:
 jobs:
   translate:
     runs-on: ubuntu-latest
+    env:
+      HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
     steps:
+      - if: env.HAS_KEY != 'true'
+        run: echo "No ANTHROPIC_API_KEY secret: skipping. See TRANSLATING.md."
       - uses: actions/checkout@v4
+        if: env.HAS_KEY == 'true'
       - uses: actions/setup-node@v4
+        if: env.HAS_KEY == 'true'
         with:
           node-version: 22
           cache: npm
       - run: npm ci
+        if: env.HAS_KEY == 'true'
       - run: npm run translate
+        if: env.HAS_KEY == 'true'
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       - name: Commit translations
+        if: env.HAS_KEY == 'true'
         run: |
           git add -A src/content
           if git diff --cached --quiet; then
