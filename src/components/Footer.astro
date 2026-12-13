@@ -1,17 +1,20 @@
 ---
 import SocialIcon from './SocialIcon.astro';
 import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
-import { nav, identity, links, features } from '../site.config';
+import { siteCopy } from '../site.config';
 import { socials } from '../lib/socials';
+import { pick } from '../i18n';
 
+const t = pick(Astro.currentLocale);
+const { nav, identity, links, features } = siteCopy(Astro.currentLocale);
 const year = new Date().getFullYear();
-const social = socials();
+const social = socials(Astro.currentLocale);
 ---
 
 <footer class="ftr">
   <div class="wrap">
     <div class="ftr__cta">
-      <p class="eyebrow"><b>■</b> Contact</p>
+      <p class="eyebrow"><b>■</b> {t('Contact', 'İletişim')}</p>
       <p class="ftr__line h2">
         {
           links.email ? (
@@ -20,23 +23,23 @@ const social = socials();
               <ArrowUpRight size={28} aria-hidden="true" />
             </a>
           ) : (
-            <span>Find me through the links below.</span>
+            <span>{t('Find me through the links below.', 'Bana aşağıdaki bağlantılardan ulaşabilirsiniz.')}</span>
           )
         }
       </p>
     </div>
 
     <div class="ftr__grid">
-      <nav aria-label="Footer">
-        <p class="ftr__h">Index</p>
+      <nav aria-label={t('Footer', 'Alt menü')}>
+        <p class="ftr__h">{t('Index', 'Dizin')}</p>
         <ul>
           {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
-          <li><a href="/journey/">Journey</a></li>
-          <li><a href="/tags/">Tags</a></li>
+          <li><a href="/journey/">{t('Journey', 'Yolculuk')}</a></li>
+          <li><a href="/tags/">{t('Tags', 'Etiketler')}</a></li>
         </ul>
       </nav>
       <div>
-        <p class="ftr__h">Elsewhere</p>
+        <p class="ftr__h">{t('Elsewhere', 'Diğer platformlar')}</p>
         {
           social.length ? (
             <ul>
@@ -49,18 +52,18 @@ const social = socials();
               ))}
             </ul>
           ) : (
-            <p class="muted ftr__small">Profiles appear here once added in <code>site.config.ts</code>.</p>
+            <p class="muted ftr__small">{t('Profiles appear here once added.', 'Profiller eklendiğinde burada görünür.')}</p>
           )
         }
       </div>
       <div>
-        <p class="ftr__h">Subscribe</p>
+        <p class="ftr__h">{t('Subscribe', 'Takip et')}</p>
         <ul>
           {
             features.rss && (
               <li>
                 <a href="/rss.xml">
-                  <SocialIcon name="rss" size={15} /> RSS feed
+                  <SocialIcon name="rss" size={15} /> {t('RSS feed', 'RSS akışı')}
                 </a>
               </li>
             )
@@ -68,8 +71,8 @@ const social = socials();
           {
             links.cv && (
               <li>
-                <a href={links.cv}>
-                  <SocialIcon name="cv" size={15} /> CV English
+                <a href={links.cv} hreflang="en">
+                  <SocialIcon name="cv" size={15} /> {t('CV English', 'CV (İngilizce)')}
                 </a>
               </li>
             )
@@ -78,7 +81,7 @@ const social = socials();
             links.cvTr && (
               <li>
                 <a href={links.cvTr} hreflang="tr">
-                  <SocialIcon name="cv" size={15} /> CV Turkish
+                  <SocialIcon name="cv" size={15} /> {t('CV Turkish', 'CV (Türkçe)')}
                 </a>
               </li>
             )
@@ -86,10 +89,14 @@ const social = socials();
         </ul>
       </div>
       <div class="ftr__colophon">
-        <p class="ftr__h">Colophon</p>
+        <p class="ftr__h">{t('Colophon', 'Künye')}</p>
         <p class="ftr__small">
-          Static site built with Astro, set in Space Grotesk, Inter &amp; JetBrains Mono. No cookies, no trackers. Every lab
-          documented here was performed in an authorized environment.
+          {
+            t(
+              'Static site built with Astro, set in Space Grotesk, Inter & JetBrains Mono. No cookies, no trackers. Every lab documented here was performed in an authorized environment.',
+              'Astro ile oluşturulmuş statik bir site; Space Grotesk, Inter ve JetBrains Mono yazı tipleriyle dizildi. Çerez yok, izleyici yok. Burada belgelenen her laboratuvar yetkili bir ortamda gerçekleştirildi.',
+            )
+          }
         </p>
       </div>
     </div>
@@ -97,7 +104,7 @@ const social = socials();
     <div class="ftr__base">
       <span>© {year} {identity.displayName}</span>
       <span class="ftr__sig" aria-hidden="true">{identity.alias}.</span>
-      <a href="#top" class="arrow-link">Back to top</a>
+      <a href="#top" class="arrow-link">{t('Back to top', 'Başa dön')}</a>
     </div>
   </div>
 </footer>

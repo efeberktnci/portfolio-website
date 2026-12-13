@@ -11,14 +11,16 @@
  * start in place and only move when the visitor moves or clicks.
  */
 import { identity } from '../site.config';
+import { pick } from '../i18n';
 
+const t = pick(Astro.currentLocale);
 const STAGES = [
   { word: `${identity.alias}.`, label: identity.alias, side: 'both' },
-  { word: 'RECON', label: 'Recon', side: 'attack' },
-  { word: 'EXPLOIT', label: 'Exploit', side: 'attack' },
-  { word: 'DETECT', label: 'Detect', side: 'defense' },
-  { word: 'DEFEND', label: 'Defend', side: 'defense' },
-  { word: '', label: 'Mark', side: 'both' },
+  { word: t('RECON', 'KEŞİF'), label: t('Recon', 'Keşif'), side: 'attack' },
+  { word: t('EXPLOIT', 'İSTİSMAR'), label: t('Exploit', 'İstismar'), side: 'attack' },
+  { word: t('DETECT', 'TESPİT'), label: t('Detect', 'Tespit'), side: 'defense' },
+  { word: t('DEFEND', 'SAVUNMA'), label: t('Defend', 'Savunma'), side: 'defense' },
+  { word: '', label: t('Mark', 'İşaret'), side: 'both' },
 ] as const;
 ---
 
@@ -30,11 +32,11 @@ const STAGES = [
       <span data-kc-word>{identity.alias}</span>
       <span class="kc__side" data-kc-side></span>
     </p>
-    <span class="kc__hint mono" aria-hidden="true">Click to advance the kill chain</span>
+    <span class="kc__hint mono" aria-hidden="true">{t('Click to advance the kill chain', 'Saldırı zincirini ilerletmek için tıklayın')}</span>
   </div>
   <figcaption id="kc-cap" class="kc__cap">
-    <span class="kc__fig">Fig. 01 · Kill chain</span>
-    <span class="kc__steps" role="group" aria-label="Kill chain stage">
+    <span class="kc__fig">{t('Fig. 01 · Kill chain', 'Şekil 01 · Saldırı zinciri')}</span>
+    <span class="kc__steps" role="group" aria-label={t('Kill chain stage', 'Saldırı zinciri aşaması')}>
       {
         STAGES.map((s, i) => (
           <button type="button" class:list={['kc__step', `is-${s.side}`]} data-kc-step={i} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={s.label}>
@@ -44,7 +46,14 @@ const STAGES = [
       }
     </span>
   </figcaption>
-  <p class="sr-only">Decorative animation: particles spell the stages of an intrusion — recon and exploit on the attacker side, detect and defend on the defender side.</p>
+  <p class="sr-only">
+    {
+      t(
+        'Decorative animation: particles spell the stages of an intrusion — recon and exploit on the attacker side, detect and defend on the defender side.',
+        'Dekoratif animasyon: parçacıklar bir saldırının aşamalarını yazar — saldırgan tarafında keşif ve istismar, savunan tarafında tespit ve savunma.',
+      )
+    }
+  </p>
 </figure>
 
 <script>

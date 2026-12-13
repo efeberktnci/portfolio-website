@@ -1,26 +1,29 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
-import { getCollection } from 'astro:content';
-import { getProjects, getResearch, getCerts, isVisible, href, label, isoDate } from '../../lib/content';
+import { getProjects, getResearch, getCerts, getJourney, href, label, isoDate } from '../../lib/content';
+import { asLang, pick, DATE_LOCALE } from '../../i18n';
+
+const lang = asLang(Astro.currentLocale);
+const t = pick(lang);
 
 /** Timeline entries are derived from published content plus manual milestones. */
 type Item = { date: Date; kind: string; title: string; description?: string; url?: string; demo?: boolean };
 
 const [manual, projects, research, certs] = await Promise.all([
-  getCollection('journey', ({ data }) => isVisible(data)),
-  getProjects(),
-  getResearch(),
-  getCerts(),
+  getJourney(lang),
+  getProjects(lang),
+  getResearch(lang),
+  getCerts(lang),
 ]);
 
 const items: Item[] = [
   ...manual.map((j) => ({ date: j.data.date, kind: j.data.kind, title: j.data.title, description: j.data.description, url: j.data.url, demo: j.data.demo })),
-  ...projects.map((p) => ({ date: p.data.pubDate, kind: 'project', title: `Started ${p.data.title}`, description: p.data.description, url: href.project(p.id), demo: p.data.demo })),
-  ...research.map((r) => ({ date: r.data.pubDate, kind: 'research', title: `Published: ${r.data.title}`, url: href.research(r.id), demo: r.data.demo })),
+  ...projects.map((p) => ({ date: p.data.pubDate, kind: 'project', title: t(`Started ${p.data.title}`, `${p.data.title} başladı`), description: p.data.description, url: href.project(p.id), demo: p.data.demo })),
+  ...research.map((r) => ({ date: r.data.pubDate, kind: 'research', title: t(`Published: ${r.data.title}`, `Yayımlandı: ${r.data.title}`), url: href.research(r.id), demo: r.data.demo })),
   ...certs
     .filter((c) => c.data.status === 'earned' && c.data.date)
-    .map((c) => ({ date: c.data.date!, kind: 'certification', title: `Earned ${c.data.name}`, description: c.data.issuer, url: c.data.credentialUrl, demo: c.data.demo })),
+    .map((c) => ({ date: c.data.date!, kind: 'certification', title: t(`Earned ${c.data.name}`, `${c.data.name} alındı`), description: c.data.issuer, url: c.data.credentialUrl, demo: c.data.demo })),
 ].sort((a, b) => b.date.valueOf() - a.date.valueOf());
 
 const years = new Map<number, Item[]>();
@@ -29,18 +32,20 @@ for (const it of items) {
   if (!years.has(y)) years.set(y, []);
   years.get(y)!.push(it);
 }
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS = Array.from({ length: 12 }, (_, m) =>
+  new Intl.DateTimeFormat(DATE_LOCALE[lang], { month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2000, m, 15))),
+);
 ---
 
-<BaseLayout title="Journey" description="A chronological record of real milestones — machines, projects, research, courses and certifications.">
+<BaseLayout title={t('Journey', 'Yolculuk')} description={t('A chronological record of real milestones — machines, projects, research, courses and certifications.', 'Gerçek kilometre taşlarının kronolojik kaydı — makineler, projeler, araştırmalar, kurslar ve sertifikalar.')}>
   <PageHead
     index="07"
-    label="Chronology"
-    title="Journey"
-    lede="A ledger of real progress. Most entries are generated from the archive itself — when a machine, project or paper is published, it appears here."
+    label={t('Chronology', 'Kronoloji')}
+    title={t('Journey', 'Yolculuk')}
+    lede={t('A ledger of real progress. Most entries are generated from the archive itself — when a machine, project or paper is published, it appears here.', 'Gerçek ilerlemenin defteri. Kayıtların çoğu arşivin kendisinden üretilir — bir makine, proje veya yazı yayımlandığında burada görünür.')}
   >
     <Fragment slot="aside">
-      <p class="mono muted">{items.length} entries · {years.size} {years.size === 1 ? 'year' : 'years'}</p>
+      <p class="mono muted">{t(`${items.length} entries · ${years.size} ${years.size === 1 ? 'year' : 'years'}`, `${items.length} kayıt · ${years.size} yıl`)}</p>
     </Fragment>
   </PageHead>
 
@@ -48,7 +53,7 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
     {
       items.length === 0 ? (
         <div class="empty">
-          <p class="empty__title">The journey starts with the first entry.</p>
+          <p class="empty__title">{t('The journey starts with the first entry.', 'Yolculuk ilk kayıtla başlar.')}</p>
           <p>
             Publish a machine or project, or add a milestone in <code>src/content/journey/</code>.
           </p>
@@ -62,7 +67,7 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
                 <h2 id={`y-${year}`} class="display jy__year tabular">
                   {year}
                 </h2>
-                <div class="jy__months" aria-label={`${list.length} entries in ${year}`}>
+                <div class="jy__months" aria-label={t(`${list.length} entries in ${year}`, `${year} yılında ${list.length} kayıt`)}>
                   {perMonth.map((n, m) => (
                     <div class="jy__m" title={`${MONTHS[m]}: ${n}`}>
                       <span class="jy__dots" aria-hidden="true">
@@ -81,7 +86,7 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
                     <time class="mono jy__date" datetime={isoDate(it.date)}>
                       {MONTHS[it.date.getUTCMonth()]} {String(it.date.getUTCDate()).padStart(2, '0')}
                     </time>
-                    <span class:list={['jy__kind', 'mono', `k-${it.kind}`]}>{label(it.kind)}</span>
+                    <span class:list={['jy__kind', 'mono', `k-${it.kind}`]}>{label(it.kind, lang)}</span>
                     <div class="jy__body">
                       <p class="jy__title">
                         {it.url ? (

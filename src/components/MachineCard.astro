@@ -10,6 +10,10 @@ interface Props {
 }
 const { machine, hasWriteup } = Astro.props;
 const d = machine.data;
+import { asLang, pick } from '../i18n';
+const lang = asLang(Astro.currentLocale);
+const t = pick(lang);
+
 ---
 
 <li
@@ -25,34 +29,34 @@ const d = machine.data;
 >
   <div class="mc__art">
     {machineLogo(machine.id) ? <span class="mc__logo"><Image src={machineLogo(machine.id)!} alt="" widths={[200, 400]} sizes="200px" loading="lazy" /></span> : d.artwork ? <Image src={d.artwork} alt="" widths={[320, 560]} sizes="(min-width: 1200px) 25vw, (min-width: 700px) 45vw, 90vw" loading="lazy" /> : <Sigil name={d.name} os={d.os} difficulty={d.difficulty} size={280} />}
-    <span class="mc__os mono">{label(d.os)}</span>
+    <span class="mc__os mono">{label(d.os, lang)}</span>
   </div>
   <div class="mc__body">
     <h3 class="mc__name">
       <a href={href.machine(machine.id)} class="mc__link">{d.name}</a>
       {d.demo && <span class="demo-flag">demo</span>}
     </h3>
-    <p class="mc__plat mono">{label(d.platform)}</p>
+    <p class="mc__plat mono">{label(d.platform, lang)}</p>
     <div class="mc__row">
       <Difficulty level={d.difficulty} />
       <span class="mono mc__date">
-        {d.completed ? <time datetime={isoDate(d.completed)}>{fmtDate(d.completed)}</time> : label(d.status)}
+        {d.completed ? <time datetime={isoDate(d.completed)}>{fmtDate(d.completed, 'long', lang)}</time> : label(d.status, lang)}
       </span>
     </div>
     <div class="mc__foot mono">
       {
         d.machineState === 'starting-point' ? (
-          <span class:list={['mc__own', { on: d.rootOwned || d.userOwned }]}>solved</span>
+          <span class:list={['mc__own', { on: d.rootOwned || d.userOwned }]}>{t('solved', 'çözüldü')}</span>
         ) : (
           <>
-            <span class:list={['mc__own', { on: d.userOwned }]}>user<span class="sr-only">{d.userOwned ? ' owned' : ' not owned'}</span></span>
+            <span class:list={['mc__own', { on: d.userOwned }]}>{t('user', 'kullanıcı')}<span class="sr-only">{d.userOwned ? t(' owned', ' ele geçirildi') : t(' not owned', ' ele geçirilmedi')}</span></span>
             <span class:list={['mc__own', { on: d.rootOwned }]}>
-              {d.os === 'windows' ? 'admin' : 'root'}<span class="sr-only">{d.rootOwned ? ' owned' : ' not owned'}</span>
+              {d.os === 'windows' ? 'admin' : 'root'}<span class="sr-only">{d.rootOwned ? t(' owned', ' ele geçirildi') : t(' not owned', ' ele geçirilmedi')}</span>
             </span>
           </>
         )
       }
-      <span class="mc__wu">{hasWriteup ? 'Writeup →' : d.machineState === 'active' ? 'Active · withheld' : 'Notes only'}</span>
+      <span class="mc__wu">{hasWriteup ? t('Writeup →', 'Çözüm →') : d.machineState === 'active' ? t('Active · withheld', 'Aktif · saklı') : t('Notes only', 'Yalnızca notlar')}</span>
     </div>
   </div>
 </li>

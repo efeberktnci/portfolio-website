@@ -1,5 +1,4 @@
 ---
-import { render } from 'astro:content';
 import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Sigil from '../../components/Sigil.astro';
@@ -11,7 +10,8 @@ import Play from '@lucide/astro/icons/play';
 import ArrowDown from '@lucide/astro/icons/arrow-down';
 import BookOpen from '@lucide/astro/icons/book-open-text';
 import { machineLogo } from '../../lib/artwork';
-import { getMachines, getWriteups, getMedia, related, href, label, fmtDate, type Machine } from '../../lib/content';
+import { getMachines, getWriteups, getMedia, related, href, label, fmtDate, renderEntry, type Machine } from '../../lib/content';
+import { asLang, pick } from '../../i18n';
 
 export async function getStaticPaths() {
   const all = await getMachines();
@@ -21,34 +21,38 @@ interface Props {
   entry: Machine;
   all: Machine[];
 }
-const { entry, all } = Astro.props;
+const lang = asLang(Astro.currentLocale);
+const t = pick(lang);
+const all = await getMachines(lang);
+const entry = all.find((m) => m.id === Astro.props.entry.id) ?? Astro.props.entry;
 const d = entry.data;
-const { Content } = await render(entry);
-const [writeups, media] = await Promise.all([getWriteups(), getMedia()]);
+const { Content } = await renderEntry(entry);
+const [writeups, media] = await Promise.all([getWriteups(lang), getMedia()]);
 const writeup = writeups.find((w) => w.data.machine?.id === entry.id);
-const sol = writeup ? await render(writeup) : null;
+const sol = writeup ? await renderEntry(writeup) : null;
 const Solution = sol?.Content ?? null;
 const steps = sol ? sol.headings.filter((h) => h.depth === 2) : [];
 const words = writeup?.body ? writeup.body.replace(/!\[[^\]]*\]\([^)]*\)/g, ' ').split(/\s+/).filter(Boolean).length : 0;
 const minutes = Math.max(1, Math.round(words / 200));
-const solMeta = `${steps.length} sections · ${minutes} min read`;
+const solMeta = t(`${steps.length} sections · ${minutes} min read`, `${steps.length} bölüm · ${minutes} dk okuma`);
 const logo = machineLogo(entry.id) ?? d.artwork;
 const clips = media.filter((m) => m.data.machine?.id === entry.id);
 const similar = related(entry, all, 3);
 const priv = d.os === 'windows' ? 'Administrator' : 'Root';
+const L = (k: string) => label(k, lang);
 
 const facts = [
-  { k: 'Platform', v: label(d.platform) },
-  { k: 'Operating system', v: label(d.os) },
-  { k: 'Completed', v: d.completed ? fmtDate(d.completed) : label(d.status) },
-  { k: 'Progress', v: label(d.status) },
-  { k: 'Machine state', v: d.machineState === 'n/a' ? 'Private lab' : label(d.machineState) },
+  { k: 'Platform', v: L(d.platform) },
+  { k: t('Operating system', 'İşletim sistemi'), v: L(d.os) },
+  { k: t('Completed', 'Tamamlanma'), v: d.completed ? fmtDate(d.completed, 'long', lang) : L(d.status) },
+  { k: t('Progress', 'İlerleme'), v: L(d.status) },
+  { k: t('Machine state', 'Makine durumu'), v: d.machineState === 'n/a' ? t('Private lab', 'Özel laboratuvar') : L(d.machineState) },
 ];
 ---
 
 <BaseLayout
-  title={`${d.name} — ${label(d.os)} · ${label(d.difficulty)}`}
-  description={d.summary ?? `${d.name}: a ${label(d.difficulty).toLowerCase()} ${label(d.os)} machine on ${label(d.platform)}.`}
+  title={`${d.name} — ${L(d.os)} · ${L(d.difficulty)}`}
+  description={d.summary ?? t(`${d.name}: a ${L(d.difficulty).toLowerCase()} ${L(d.os)} machine on ${L(d.platform)}.`, `${d.name}: ${L(d.platform)} üzerinde ${L(d.difficulty).toLocaleLowerCase('tr')} zorlukta bir ${L(d.os)} makinesi.`)}
   ogImage={`/og/machines/${entry.id}.png`}
   ogType="article"
   tags={d.tags}
@@ -57,15 +61,15 @@ const facts = [
 >
   <article class="mdx">
     <header class="wrap mdx__head">
-      <nav class="mono mdx__crumbs" aria-label="Breadcrumb" data-pagefind-ignore>
-        <a href="/machines/">Machines</a> <span aria-hidden="true">/</span> <span aria-current="page">{d.name}</span>
+      <nav class="mono mdx__crumbs" aria-label={t('Breadcrumb', 'Konum')} data-pagefind-ignore>
+        <a href="/machines/">{t('Machines', 'Makineler')}</a> <span aria-hidden="true">/</span> <span aria-current="page">{d.name}</span>
       </nav>
       <div class="mdx__grid">
         <div class="mdx__art">
           {
             logo ? (
               <div class="mdx__logo">
-                <Image src={logo} alt={`${d.name} logo`} widths={[280, 560]} sizes="280px" loading="eager" />
+                <Image src={logo} alt={t(`${d.name} logo`, `${d.name} logosu`)} widths={[280, 560]} sizes="280px" loading="eager" />
               </div>
             ) : (
               <Sigil name={d.name} os={d.os} difficulty={d.difficulty} size={420} />
@@ -73,17 +77,17 @@ const facts = [
           }
         </div>
         <div class="mdx__intro">
-          <p class="eyebrow"><b>{label(d.platform)}</b> · {label(d.os)}</p>
+          <p class="eyebrow"><b>{L(d.platform)}</b> · {L(d.os)}</p>
           <h1 class="display mdx__name">{d.name}</h1>
           <div class="mdx__badges">
             <Difficulty level={d.difficulty} />
             {
               d.machineState === 'starting-point' ? (
-                <span class:list={['own', { on: d.rootOwned || d.userOwned }]}>Solved</span>
+                <span class:list={['own', { on: d.rootOwned || d.userOwned }]}>{t('Solved', 'Çözüldü')}</span>
               ) : (
                 <>
-                  <span class:list={['own', { on: d.userOwned }]}>User {d.userOwned ? 'owned' : '—'}</span>
-                  <span class:list={['own', { on: d.rootOwned }]}>{priv} {d.rootOwned ? 'owned' : '—'}</span>
+                  <span class:list={['own', { on: d.userOwned }]}>{t('User', 'Kullanıcı')} {d.userOwned ? t('owned', 'ele geçirildi') : '—'}</span>
+                  <span class:list={['own', { on: d.rootOwned }]}>{priv} {d.rootOwned ? t('owned', 'ele geçirildi') : '—'}</span>
                 </>
               )
             }
@@ -93,26 +97,26 @@ const facts = [
             {
               Solution && (
                 <a class="btn btn--primary" href="#solution">
-                  <BookOpen aria-hidden="true" /> Read my solution <ArrowDown aria-hidden="true" />
+                  <BookOpen aria-hidden="true" /> {t('Read my solution', 'Çözümümü oku')} <ArrowDown aria-hidden="true" />
                 </a>
               )
             }
             {
               d.machineState === 'active' ? (
                 <span class="btn" aria-disabled="true">
-                  Writeup withheld — machine is active
+                  {t('Writeup withheld — machine is active', 'Writeup saklı — makine hâlâ aktif')}
                 </span>
               ) : null
             }
             {
               d.officialUrl && (
                 <a class="btn" href={d.officialUrl} rel="noopener noreferrer">
-                  Official page <ArrowUpRight aria-hidden="true" />
+                  {t('Official page', 'Resmî sayfa')} <ArrowUpRight aria-hidden="true" />
                 </a>
               )
             }
           </div>
-          {Solution && <p class="mono mdx__ctanote" data-pagefind-ignore>Full step-by-step write-up on this page · {solMeta}</p>}
+          {Solution && <p class="mono mdx__ctanote" data-pagefind-ignore>{t('Full step-by-step write-up on this page', 'Adım adım tam çözüm bu sayfada')} · {solMeta}</p>}
         </div>
       </div>
     </header>
@@ -131,7 +135,7 @@ const facts = [
       </dl>
 
       <section class="mdx__notes" aria-labelledby="ov-h">
-        <h2 id="ov-h" class="eyebrow"><b>■</b> Overview</h2>
+        <h2 id="ov-h" class="eyebrow"><b>■</b> {t('Overview', 'Genel bakış')}</h2>
         <div class="prose">
           <Content />
         </div>
@@ -140,8 +144,8 @@ const facts = [
             <a class="mdx__cue" href="#solution" data-pagefind-ignore>
               <span class="mdx__cueicon" aria-hidden="true"><ArrowDown /></span>
               <span>
-                <strong>Keep reading — my full solution is below.</strong>
-                <span class="mono muted">Every command and screenshot, step by step · {solMeta}</span>
+                <strong>{t('Keep reading — my full solution is below.', 'Okumaya devam et — tam çözümüm aşağıda.')}</strong>
+                <span class="mono muted">{t('Every command and screenshot, step by step', 'Her komut ve ekran görüntüsü, adım adım')} · {solMeta}</span>
               </span>
             </a>
           )
@@ -150,34 +154,34 @@ const facts = [
 
       <div class="mdx__cols">
         <section aria-labelledby="tech-h">
-          <h2 id="tech-h" class="eyebrow"><b>■</b> Techniques learned</h2>
+          <h2 id="tech-h" class="eyebrow"><b>■</b> {t('Techniques learned', 'Öğrenilen teknikler')}</h2>
           {
             d.techniques.length ? (
               <ol class="mdx__tech">
-                {d.techniques.map((t, i) => (
+                {d.techniques.map((tq, i) => (
                   <li>
-                    <span class="mono accent">{String(i + 1).padStart(2, '0')}</span> {t}
+                    <span class="mono accent">{String(i + 1).padStart(2, '0')}</span> {tq}
                   </li>
                 ))}
               </ol>
             ) : (
-              <p class="muted">Not recorded yet.</p>
+              <p class="muted">{t('Not recorded yet.', 'Henüz kaydedilmedi.')}</p>
             )
           }
         </section>
         <section aria-labelledby="tools-h">
-          <h2 id="tools-h" class="eyebrow"><b>■</b> Tools</h2>
-          {d.tools.length ? <p class="tags">{d.tools.map((t) => <span class="tag tag--plain">{t}</span>)}</p> : <p class="muted">—</p>}
+          <h2 id="tools-h" class="eyebrow"><b>■</b> {t('Tools', 'Araçlar')}</h2>
+          {d.tools.length ? <p class="tags">{d.tools.map((tl) => <span class="tag tag--plain">{tl}</span>)}</p> : <p class="muted">—</p>}
           {
             d.tags.length > 0 && (
               <>
                 <h2 class="eyebrow mdx__sub">
-                  <b>■</b> Tags
+                  <b>■</b> {t('Tags', 'Etiketler')}
                 </h2>
                 <p class="tags">
-                  {d.tags.map((t) => (
-                    <a class="tag" href={href.tag(t)}>
-                      {t}
+                  {d.tags.map((tg) => (
+                    <a class="tag" href={href.tag(tg)}>
+                      {tg}
                     </a>
                   ))}
                 </p>
@@ -191,13 +195,13 @@ const facts = [
         Solution && writeup && (
           <section class="mdx__solution" id="solution" aria-labelledby="sol-h">
             <div class="solban">
-              <p class="eyebrow"><b>■</b> Write-up · {fmtDate(writeup.data.pubDate)}</p>
-              <h2 id="sol-h" class="solban__title">My solution: how I solved {d.name}</h2>
-              <p class="solban__lede">The complete walkthrough — the commands I ran, the evidence I collected and how each finding led to the next step.</p>
+              <p class="eyebrow"><b>■</b> {t('Write-up', 'Çözüm')} · {fmtDate(writeup.data.pubDate, 'long', lang)}</p>
+              <h2 id="sol-h" class="solban__title">{t(`My solution: how I solved ${d.name}`, `Çözümüm: ${d.name} makinesini nasıl çözdüm`)}</h2>
+              <p class="solban__lede">{t('The complete walkthrough — the commands I ran, the evidence I collected and how each finding led to the next step.', 'Tam anlatım — çalıştırdığım komutlar, topladığım kanıtlar ve her bulgunun beni bir sonraki adıma nasıl götürdüğü.')}</p>
               <p class="mono solban__meta">{solMeta}</p>
               {
                 steps.length > 0 && (
-                  <nav aria-label="Solution sections" data-pagefind-ignore>
+                  <nav aria-label={t('Solution sections', 'Çözüm bölümleri')} data-pagefind-ignore>
                     <ol class="solban__steps">
                       {steps.map((h, i) => (
                         <li>
@@ -217,7 +221,7 @@ const facts = [
             {
               writeup.data.references.length > 0 && (
                 <div class="mdx__refs">
-                  <h3 class="eyebrow"><b>■</b> References</h3>
+                  <h3 class="eyebrow"><b>■</b> {t('References', 'Kaynaklar')}</h3>
                   <ul>
                     {writeup.data.references.map((r) => (
                       <li>
@@ -236,7 +240,7 @@ const facts = [
         clips.length > 0 && (
           <section aria-labelledby="media-h">
             <h2 id="media-h" class="eyebrow">
-              <b>■</b> Related media
+              <b>■</b> {t('Related media', 'İlgili medya')}
             </h2>
             <ul class="mdx__media">
               {clips.map((c) => (
@@ -259,11 +263,11 @@ const facts = [
         similar.length > 0 && (
           <section aria-labelledby="sim-h" data-pagefind-ignore>
             <h2 id="sim-h" class="eyebrow mdx__simh">
-              <b>■</b> Similar machines
+              <b>■</b> {t('Similar machines', 'Benzer makineler')}
             </h2>
             <EntryList
               entries={similar.map((m) => ({
-                kind: `${label(m.data.os)} · ${label(m.data.difficulty)}`,
+                kind: `${L(m.data.os)} · ${L(m.data.difficulty)}`,
                 title: m.data.name,
                 url: href.machine(m.id),
                 date: m.data.completed,

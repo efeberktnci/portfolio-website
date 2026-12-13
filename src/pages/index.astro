@@ -8,7 +8,8 @@ import EntryList, { type Entry } from '../components/EntryList.astro';
 import Sigil from '../components/Sigil.astro';
 import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
 import SocialIcon from '../components/SocialIcon.astro';
-import { identity, links, currentFocus } from '../site.config';
+import { siteCopy } from '../site.config';
+import { asLang, pick } from '../i18n';
 import {
   getMachines,
   getWriteups,
@@ -24,12 +25,16 @@ import {
   isoDate,
 } from '../lib/content';
 
+const lang = asLang(Astro.currentLocale);
+const t = pick(lang);
+const { identity, links, currentFocus } = siteCopy(lang);
+const min = (n: number) => t(`${n} min read`, `${n} dk okuma`);
 const [machines, writeups, projects, research, notes, stats] = await Promise.all([
-  getMachines(),
-  getWriteups(),
-  getProjects(),
-  getResearch(),
-  getNotes(),
+  getMachines(lang),
+  getWriteups(lang),
+  getProjects(lang),
+  getResearch(lang),
+  getNotes(lang),
   getStats(),
 ]);
 
@@ -41,7 +46,7 @@ const features: Feature[] = [
   ...projects
     .filter((p) => p.data.featured)
     .map((p) => ({
-      kind: label(p.data.category),
+      kind: label(p.data.category, lang),
       title: p.data.title,
       description: p.data.description,
       url: href.project(p.id),
@@ -54,14 +59,14 @@ const features: Feature[] = [
   ...research
     .filter((r) => r.data.featured)
     .map((r) => ({
-      kind: label(r.data.kind),
+      kind: label(r.data.kind, lang),
       title: r.data.title,
       description: r.data.description,
       url: href.research(r.id),
       date: r.data.pubDate,
       cover: r.data.cover,
       coverAlt: r.data.coverAlt,
-      meta: [`${readingTime(r.body)} min read`],
+      meta: [min(readingTime(r.body))],
       demo: r.data.demo,
     })),
   ...writeups
@@ -74,25 +79,25 @@ const features: Feature[] = [
       date: w.data.pubDate,
       cover: w.data.cover,
       coverAlt: w.data.coverAlt,
-      meta: [`${readingTime(w.body)} min read`],
+      meta: [min(readingTime(w.body))],
       demo: w.data.demo,
     })),
 ].slice(0, 4);
 const [lead, ...rest] = features;
 
 const publications: Entry[] = [
-  ...writeups.map((w) => ({ kind: 'Writeup', title: w.data.title, url: writeupUrl(w), date: w.data.pubDate, description: w.data.description, meta: `${readingTime(w.body)} min`, demo: w.data.demo, draft: w.data.draft })),
-  ...research.map((r) => ({ kind: 'Research', title: r.data.title, url: href.research(r.id), date: r.data.pubDate, description: r.data.description, meta: `${readingTime(r.body)} min`, demo: r.data.demo, draft: r.data.draft })),
-  ...notes.map((n) => ({ kind: 'Note', title: n.data.title, url: href.note(n.id), date: n.data.updatedDate ?? n.data.pubDate, description: n.data.description, meta: `${readingTime(n.body)} min`, demo: n.data.demo, draft: n.data.draft })),
+  ...writeups.map((w) => ({ kind: t('Writeup', 'Writeup'), title: w.data.title, url: writeupUrl(w), date: w.data.pubDate, description: w.data.description, meta: t(`${readingTime(w.body)} min`, `${readingTime(w.body)} dk`), demo: w.data.demo, draft: w.data.draft })),
+  ...research.map((r) => ({ kind: t('Research', 'Araştırma'), title: r.data.title, url: href.research(r.id), date: r.data.pubDate, description: r.data.description, meta: t(`${readingTime(r.body)} min`, `${readingTime(r.body)} dk`), demo: r.data.demo, draft: r.data.draft })),
+  ...notes.map((n) => ({ kind: t('Note', 'Not'), title: n.data.title, url: href.note(n.id), date: n.data.updatedDate ?? n.data.pubDate, description: n.data.description, meta: t(`${readingTime(n.body)} min`, `${readingTime(n.body)} dk`), demo: n.data.demo, draft: n.data.draft })),
 ]
   .sort((a, b) => b.date.valueOf() - a.date.valueOf())
   .slice(0, 5);
 
 const statCells = [
-  { n: stats.machines, label: 'Machines documented', href: '/machines/' },
-  { n: stats.writeups, label: 'Writeups published', href: '/writeups/' },
-  { n: stats.projects, label: 'Software projects', href: '/projects/' },
-  { n: stats.notes, label: 'Knowledge-base notes', href: '/notes/' },
+  { n: stats.machines, label: t('Machines documented', 'Belgelenen makine'), href: '/machines/' },
+  { n: stats.writeups, label: t('Writeups published', 'Yayımlanan writeup'), href: '/writeups/' },
+  { n: stats.projects, label: t('Software projects', 'Yazılım projesi'), href: '/projects/' },
+  { n: stats.notes, label: t('Knowledge-base notes', 'Bilgi bankası notu'), href: '/notes/' },
 ];
 
 const personLd = {
@@ -130,7 +135,7 @@ const personLd = {
         <p class="lede hero__intro">{identity.intro}</p>
 
         <div class="hero__cta">
-          <a class="btn btn--primary" href="/machines/" data-magnetic>Explore the archive <ArrowUpRight aria-hidden="true" /></a>
+          <a class="btn btn--primary" href="/machines/" data-magnetic>{t('Explore the archive', 'Arşivi keşfet')} <ArrowUpRight aria-hidden="true" /></a>
           {
             links.github && (
               <a class="btn" href={links.github} rel="noopener noreferrer me" data-magnetic>
@@ -138,7 +143,7 @@ const personLd = {
               </a>
             )
           }
-          <span class="hero__hint mono">or press <kbd data-mod>Ctrl</kbd> <kbd>K</kbd></span>
+          <span class="hero__hint mono">{t('or press', 'ya da')} <kbd data-mod>Ctrl</kbd> <kbd>K</kbd>{t('', ' tuşlarına basın')}</span>
         </div>
       </div>
 
@@ -149,7 +154,7 @@ const personLd = {
 
     <!-- Activity overview: every number is counted from published content -->
     <div class="wrap">
-      <ul class="stats" aria-label="Activity overview">
+      <ul class="stats" aria-label={t('Activity overview', 'Etkinlik özeti')}>
         {
           statCells.map((s, i) => (
             <li data-reveal style={`--reveal-delay:${i * 70}ms`}>
@@ -161,14 +166,14 @@ const personLd = {
           ))
         }
       </ul>
-      <p class="stats__note mono">Counted from published content at build time.</p>
+      <p class="stats__note mono">{t('Counted from published content at build time.', 'Yayımlanan içerikten derleme sırasında sayıldı.')}</p>
     </div>
   </section>
 
   <!-- ── 01 Selected work ──────────────────────────────────────────────── -->
   <section class="section" aria-labelledby="s-work">
     <div class="wrap">
-      <SectionHead no="01" title="Selected work" id="s-work" href="/projects/" linkLabel="All projects" />
+      <SectionHead no="01" title={t('Selected work', 'Öne çıkan çalışmalar')} id="s-work" href="/projects/" linkLabel={t('All projects', 'Tüm projeler')} />
       {
         lead ? (
           <div class="work">
@@ -182,7 +187,7 @@ const personLd = {
               </div>
               <div class="work__body">
                 <p class="eyebrow">
-                  <b>{lead.kind}</b> · <time datetime={isoDate(lead.date)}>{fmtDate(lead.date, 'month')}</time>
+                  <b>{lead.kind}</b> · <time datetime={isoDate(lead.date)}>{fmtDate(lead.date, 'month', lang)}</time>
                   {lead.demo && <span class="demo-flag">demo</span>}
                 </p>
                 <h3 class="h2 work__title">{lead.title}</h3>
@@ -212,10 +217,7 @@ const personLd = {
           </div>
         ) : (
           <div class="empty">
-            <p class="empty__title">Nothing featured yet.</p>
-            <p>
-              Set <code>featured: true</code> on a project, research article or writeup to place it here.
-            </p>
+            <p class="empty__title">{t('Nothing featured yet.', 'Henüz öne çıkan bir şey yok.')}</p>
           </div>
         )
       }
@@ -225,7 +227,7 @@ const personLd = {
   <!-- ── 02 Machine log ────────────────────────────────────────────────── -->
   <section class="section" aria-labelledby="s-machines">
     <div class="wrap">
-      <SectionHead no="02" title="Machine log" id="s-machines" href="/machines/" linkLabel="Full archive" />
+      <SectionHead no="02" title={t('Machine log', 'Makine günlüğü')} id="s-machines" href="/machines/" linkLabel={t('Full archive', 'Tüm arşiv')} />
       {
         machines.length ? (
           <div data-reveal>
@@ -233,10 +235,7 @@ const personLd = {
           </div>
         ) : (
           <div class="empty">
-            <p class="empty__title">No machines logged yet.</p>
-            <p>
-              Run <code>npm run new:machine</code> to add the first one.
-            </p>
+            <p class="empty__title">{t('No machines logged yet.', 'Henüz kayıtlı makine yok.')}</p>
           </div>
         )
       }
@@ -246,16 +245,13 @@ const personLd = {
   <!-- ── 03 Publications ───────────────────────────────────────────────── -->
   <section class="section" aria-labelledby="s-pubs">
     <div class="wrap">
-      <SectionHead no="03" title="Latest publications" id="s-pubs" href="/writeups/" linkLabel="All writeups" />
+      <SectionHead no="03" title={t('Latest publications', 'Son yayınlar')} id="s-pubs" href="/writeups/" linkLabel={t('All writeups', 'Tüm writeup’lar')} />
       {
         publications.length ? (
           <EntryList entries={publications} />
         ) : (
           <div class="empty">
-            <p class="empty__title">No publications yet.</p>
-            <p>
-              Start with <code>npm run new:writeup</code> or <code>npm run new:note</code>.
-            </p>
+            <p class="empty__title">{t('No publications yet.', 'Henüz yayın yok.')}</p>
           </div>
         )
       }
@@ -265,9 +261,9 @@ const personLd = {
   <!-- ── 04 Currently ──────────────────────────────────────────────────── -->
   <section class="section" aria-labelledby="s-now">
     <div class="wrap">
-      <SectionHead no="04" title="Currently" id="s-now" href="/journey/" linkLabel="The journey" />
+      <SectionHead no="04" title={t('Currently', 'Şu sıralar')} id="s-now" href="/journey/" linkLabel={t('The journey', 'Yolculuk')} />
       <div class="now" data-reveal>
-        <p class="now__lead h2">What I'm working on <span class="dim">right now.</span></p>
+        <p class="now__lead h2">{t('What I’m working on', 'Şu an üzerinde')} <span class="dim">{t('right now.', 'çalıştıklarım.')}</span></p>
         <dl class="now__list">
           {
             currentFocus.items.map((it) => (
@@ -278,7 +274,7 @@ const personLd = {
             ))
           }
         </dl>
-        <p class="now__upd mono">Updated <time datetime={currentFocus.updated}>{fmtDate(new Date(currentFocus.updated))}</time></p>
+        <p class="now__upd mono">{t('Updated', 'Güncellendi:')} <time datetime={currentFocus.updated}>{fmtDate(new Date(currentFocus.updated), 'long', lang)}</time></p>
       </div>
     </div>
   </section>

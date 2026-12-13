@@ -12,12 +12,12 @@ const LABEL: Record<SocialKey, string> = {
 };
 
 /** Only the socials that are actually configured. */
-export function socials() {
+export function socials(lang?: string) {
   return (Object.keys(LABEL) as SocialKey[])
     .filter((k) => links[k])
     .map((k) => ({
       key: k,
-      label: LABEL[k],
+      label: k === 'email' && lang === 'tr' ? 'E-posta' : LABEL[k],
       href: k === 'email' ? `mailto:${links.email}` : (links[k] as string),
     }));
 }

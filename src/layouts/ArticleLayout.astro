@@ -12,6 +12,7 @@ import ArrowLeft from '@lucide/astro/icons/arrow-left';
 import ArrowRight from '@lucide/astro/icons/arrow-right';
 import { fmtDate, isoDate, href as hrefs } from '../lib/content';
 import { identity } from '../site.config';
+import { asLang, pick } from '../i18n';
 
 export interface Crumb {
   label: string;
@@ -47,6 +48,9 @@ interface Props {
   badge?: string;
 }
 const p = Astro.props;
+const lang = asLang(Astro.currentLocale);
+const t = pick(lang);
+const KIND_TR = { Writeup: 'Writeup', Research: 'Araştırma', Note: 'Not' } as const;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const articleLd = {
   '@context': 'https://schema.org',
@@ -89,7 +93,7 @@ const hasAside = hasToc || Astro.slots.has('aside');
   <div class="readbar" data-readbar aria-hidden="true"></div>
   <article class="art">
     <header class="art__head wrap">
-      <nav class="crumbs mono" aria-label="Breadcrumb" data-pagefind-ignore>
+      <nav class="crumbs mono" aria-label={t('Breadcrumb', 'Konum')} data-pagefind-ignore>
         <ol>
           {
             p.crumbs.map((c) => (
@@ -104,7 +108,7 @@ const hasAside = hasToc || Astro.slots.has('aside');
 
       <div class="art__titlebox">
         <p class="eyebrow">
-          <b>{p.kind}</b>
+          <b>{t(p.kind, KIND_TR[p.kind])}</b>
           {p.badge && <span>· {p.badge}</span>}
         </p>
         <h1 class="h1 art__title">{p.title}</h1>
@@ -114,22 +118,22 @@ const hasAside = hasToc || Astro.slots.has('aside');
       <div class="art__metabar" data-pagefind-ignore>
         <dl class="art__meta mono">
           <div>
-            <dt>Published</dt>
-            <dd><time datetime={isoDate(p.pubDate)}>{fmtDate(p.pubDate)}</time></dd>
+            <dt>{t('Published', 'Yayın')}</dt>
+            <dd><time datetime={isoDate(p.pubDate)}>{fmtDate(p.pubDate, 'long', lang)}</time></dd>
           </div>
           {
             p.updatedDate && (
               <div>
-                <dt>Updated</dt>
+                <dt>{t('Updated', 'Güncelleme')}</dt>
                 <dd>
-                  <time datetime={isoDate(p.updatedDate)}>{fmtDate(p.updatedDate)}</time>
+                  <time datetime={isoDate(p.updatedDate)}>{fmtDate(p.updatedDate, 'long', lang)}</time>
                 </dd>
               </div>
             )
           }
           <div>
-            <dt>Reading</dt>
-            <dd>{p.minutes} min</dd>
+            <dt>{t('Reading', 'Okuma')}</dt>
+            <dd>{p.minutes} {t('min', 'dk')}</dd>
           </div>
           <slot name="meta" />
         </dl>
@@ -173,7 +177,7 @@ const hasAside = hasToc || Astro.slots.has('aside');
           p.attachments && p.attachments.length > 0 && (
             <section class="art__refs" aria-labelledby="att-h">
               <h2 id="att-h" class="eyebrow">
-                Supporting files
+                {t('Supporting files', 'Ek dosyalar')}
               </h2>
               <ul>
                 {p.attachments.map((a) => (
@@ -192,7 +196,7 @@ const hasAside = hasToc || Astro.slots.has('aside');
           p.references && p.references.length > 0 && (
             <section class="art__refs" aria-labelledby="refs-h">
               <h2 id="refs-h" class="eyebrow">
-                References
+                {t('References', 'Kaynaklar')}
               </h2>
               <ol>
                 {p.references.map((r) => (
@@ -227,7 +231,7 @@ const hasAside = hasToc || Astro.slots.has('aside');
         p.related && p.related.length > 0 && (
           <section aria-labelledby="rel-h" class="art__related">
             <h2 id="rel-h" class="eyebrow">
-              <b>■</b> Related
+              <b>■</b> {t('Related', 'İlgili')}
             </h2>
             <ul>
               {p.related.map((r) => (
@@ -244,11 +248,11 @@ const hasAside = hasToc || Astro.slots.has('aside');
       }
       {
         (p.prev || p.next) && (
-          <nav class="pn" aria-label="Previous and next">
+          <nav class="pn" aria-label={t('Previous and next', 'Önceki ve sonraki')}>
             {p.prev ? (
               <a href={p.prev.url} class="pn__a" rel="prev">
                 <span class="mono muted">
-                  <ArrowLeft size={14} aria-hidden="true" /> Previous
+                  <ArrowLeft size={14} aria-hidden="true" /> {t('Previous', 'Önceki')}
                 </span>
                 <span class="h3">{p.prev.title}</span>
               </a>
@@ -258,7 +262,7 @@ const hasAside = hasToc || Astro.slots.has('aside');
             {p.next && (
               <a href={p.next.url} class="pn__a pn__a--next" rel="next">
                 <span class="mono muted">
-                  Next <ArrowRight size={14} aria-hidden="true" />
+                  {t('Next', 'Sonraki')} <ArrowRight size={14} aria-hidden="true" />
                 </span>
                 <span class="h3">{p.next.title}</span>
               </a>

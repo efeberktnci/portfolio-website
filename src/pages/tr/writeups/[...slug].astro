@@ -1,0 +1,7 @@
+---
+/* Turkish page: same template as /writeups/[...slug].astro, rendered with Astro.currentLocale = 'tr'. */
+import Page from '../../writeups/[...slug].astro';
+export { getStaticPaths } from '../../writeups/[...slug].astro';
+---
+
+<Page {...Astro.props} />

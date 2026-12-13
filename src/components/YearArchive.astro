@@ -16,7 +16,7 @@ for (const e of entries) {
 {
   [...groups.entries()].map(([year, list]) => (
     <section class="year-group" aria-label={`${year}`}>
-      <h2 class="year-group__y tabular">{year || 'Undated'}</h2>
+      <h2 class="year-group__y tabular">{year || (Astro.currentLocale === 'tr' ? 'Tarihsiz' : 'Undated')}</h2>
       <EntryList entries={list} />
     </section>
   ))

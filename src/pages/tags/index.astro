@@ -2,21 +2,24 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
 import { getTagIndex, href } from '../../lib/content';
-const index = await getTagIndex();
+import { asLang, pick } from '../../i18n';
+const lang = asLang(Astro.currentLocale);
+const t = pick(lang);
+const index = await getTagIndex(lang);
 const max = Math.max(1, ...[...index.values()].map((l) => l.length));
 ---
 
-<BaseLayout title="Tags" description="Every technique, tool and topic across machines, writeups, notes, projects and research.">
-  <PageHead index="—" label="Index" title="Tags" lede="Every technique, tool and topic across the archive. Bigger means more entries." />
+<BaseLayout title={t('Tags', 'Etiketler')} description={t('Every technique, tool and topic across machines, writeups, notes, projects and research.', 'Makineler, writeup’lar, notlar, projeler ve araştırmalardaki tüm teknikler, araçlar ve konular.')}>
+  <PageHead index="—" label={t('Index', 'Dizin')} title={t('Tags', 'Etiketler')} lede={t('Every technique, tool and topic across the archive. Bigger means more entries.', 'Arşivdeki tüm teknikler, araçlar ve konular. Büyük olan daha çok içerik demek.')} />
   <div class="wrap section">
     {
       index.size ? (
         <ul class="tg">
-          {[...index.entries()].map(([t, list]) => (
+          {[...index.entries()].map(([tg, list]) => (
             <li>
-              <a href={href.tag(t)} style={`--w:${0.85 + (list.length / max) * 0.9}`}>
+              <a href={href.tag(tg)} style={`--w:${0.85 + (list.length / max) * 0.9}`}>
                 <span class="tg__hash">#</span>
-                {t}
+                {tg}
                 <span class="count">{list.length}</span>
               </a>
             </li>
@@ -24,8 +27,8 @@ const max = Math.max(1, ...[...index.values()].map((l) => l.length));
         </ul>
       ) : (
         <div class="empty">
-          <p class="empty__title">No tags yet.</p>
-          <p>Tags appear as soon as published content uses them.</p>
+          <p class="empty__title">{t('No tags yet.', 'Henüz etiket yok.')}</p>
+          <p>{t('Tags appear as soon as published content uses them.', 'Etiketler, yayımlanan içerikler onları kullandığında görünür.')}</p>
         </div>
       )
     }

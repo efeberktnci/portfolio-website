@@ -18,11 +18,17 @@ export default defineConfig({
   trailingSlash: 'always',
   build: { format: 'directory', inlineStylesheets: 'auto' },
   prefetch: { prefetchAll: false, defaultStrategy: 'hover' },
+  i18n: {
+    locales: ['en', 'tr'],
+    defaultLocale: 'en',
+    routing: { prefixDefaultLocale: false },
+  },
 
   integrations: [
     mdx(),
     sitemap({
       filter: (page) => !page.includes('/og/') && !page.includes('/social/') && !page.includes('/404'),
+      i18n: { defaultLocale: 'en', locales: { en: 'en-US', tr: 'tr-TR' } },
     }),
   ],
 

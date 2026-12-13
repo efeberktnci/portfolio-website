@@ -1,5 +1,4 @@
 ---
-import { render } from 'astro:content';
 import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Toc from '../../components/Toc.astro';
@@ -8,7 +7,8 @@ import Sigil from '../../components/Sigil.astro';
 import SocialIcon from '../../components/SocialIcon.astro';
 import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
 import Play from '@lucide/astro/icons/play';
-import { getProjects, href, label, fmtDate, isoDate, readingTime, type Project } from '../../lib/content';
+import { getProjects, href, label, fmtDate, isoDate, readingTime, renderEntry, type Project } from '../../lib/content';
+import { asLang, pick } from '../../i18n';
 import { identity } from '../../site.config';
 
 export async function getStaticPaths() {
@@ -19,9 +19,12 @@ interface Props {
   entry: Project;
   all: Project[];
 }
-const { entry, all } = Astro.props;
+const lang = asLang(Astro.currentLocale);
+const t = pick(lang);
+const all = await getProjects(lang);
+const entry = all.find((p) => p.id === Astro.props.entry.id) ?? Astro.props.entry;
 const d = entry.data;
-const { Content, headings } = await render(entry);
+const { Content, headings } = await renderEntry(entry);
 const i = all.findIndex((p) => p.id === entry.id);
 const nextProject = all[(i + 1) % all.length];
 const ld = {
@@ -51,25 +54,25 @@ const ld = {
 >
   <article>
     <header class="wrap pc__head">
-      <nav class="mono pc__crumbs" aria-label="Breadcrumb" data-pagefind-ignore>
-        <a href="/projects/">Projects</a> <span aria-hidden="true">/</span> <span aria-current="page">{d.title}</span>
+      <nav class="mono pc__crumbs" aria-label={t('Breadcrumb', 'Konum')} data-pagefind-ignore>
+        <a href="/projects/">{t('Projects', 'Projeler')}</a> <span aria-hidden="true">/</span> <span aria-current="page">{d.title}</span>
       </nav>
       <div class="pc__intro">
-        <p class="eyebrow"><b>Case study</b> · {label(d.category)}</p>
+        <p class="eyebrow"><b>{t('Case study', 'Vaka çalışması')}</b> · {label(d.category, lang)}</p>
         <h1 class="display pc__title">{d.title}</h1>
         <p class="lede pc__lede">{d.description}</p>
         <div class="pc__cta" data-pagefind-ignore>
           {
             d.repo && (
               <a class="btn btn--primary" href={d.repo} rel="noopener noreferrer">
-                <SocialIcon name="github" size={15} /> Repository
+                <SocialIcon name="github" size={15} /> {t('Repository', 'Depo')}
               </a>
             )
           }
           {
             d.live && (
               <a class="btn" href={d.live} rel="noopener noreferrer">
-                Live demo <ArrowUpRight aria-hidden="true" />
+                {t('Live demo', 'Canlı demo')} <ArrowUpRight aria-hidden="true" />
               </a>
             )
           }
@@ -83,29 +86,29 @@ const ld = {
           {
             d.release?.url && (
               <a class="btn" href={d.release.url} rel="noopener noreferrer">
-                Release v{d.release.version}
+                {t('Release', 'Sürüm')} v{d.release.version}
               </a>
             )
           }
         </div>
       </div>
       <dl class="meta-grid pc__facts">
-        <div><dt>Status</dt><dd>{label(d.status)}</dd></div>
-        <div><dt>Category</dt><dd>{label(d.category)}</dd></div>
-        <div><dt>Started</dt><dd><time datetime={isoDate(d.pubDate)}>{fmtDate(d.pubDate, 'month')}</time></dd></div>
-        {d.updatedDate && <div><dt>Updated</dt><dd><time datetime={isoDate(d.updatedDate)}>{fmtDate(d.updatedDate)}</time></dd></div>}
+        <div><dt>{t('Status', 'Durum')}</dt><dd>{label(d.status, lang)}</dd></div>
+        <div><dt>{t('Category', 'Kategori')}</dt><dd>{label(d.category, lang)}</dd></div>
+        <div><dt>{t('Started', 'Başlangıç')}</dt><dd><time datetime={isoDate(d.pubDate)}>{fmtDate(d.pubDate, 'month', lang)}</time></dd></div>
+        {d.updatedDate && <div><dt>{t('Updated', 'Güncelleme')}</dt><dd><time datetime={isoDate(d.updatedDate)}>{fmtDate(d.updatedDate, 'long', lang)}</time></dd></div>}
         {
           d.release && (
             <div>
-              <dt>Latest release</dt>
+              <dt>{t('Latest release', 'Son sürüm')}</dt>
               <dd>
                 v{d.release.version}
-                {d.release.date && <span class="muted"> · {fmtDate(d.release.date)}</span>}
+                {d.release.date && <span class="muted"> · {fmtDate(d.release.date, 'long', lang)}</span>}
               </dd>
             </div>
           )
         }
-        <div><dt>Reading</dt><dd>{readingTime(entry.body)} min</dd></div>
+        <div><dt>{t('Reading', 'Okuma')}</dt><dd>{readingTime(entry.body)} {t('min', 'dk')}</dd></div>
       </dl>
     </header>
 
@@ -113,7 +116,7 @@ const ld = {
       {
         d.cover ? (
           <figure data-zoom>
-            <Image src={d.cover} alt={d.coverAlt ?? `${d.title} screenshot`} widths={[640, 1024, 1600]} sizes="(min-width: 1320px) 1320px, 100vw" loading="eager" fetchpriority="high" />
+            <Image src={d.cover} alt={d.coverAlt ?? t(`${d.title} screenshot`, `${d.title} ekran görüntüsü`)} widths={[640, 1024, 1600]} sizes="(min-width: 1320px) 1320px, 100vw" loading="eager" fetchpriority="high" />
           </figure>
         ) : (
           <div class="pc__sigil">
@@ -127,7 +130,7 @@ const ld = {
       <aside class="pc__side" data-pagefind-ignore>
         <div class="pc__sticky">
           <section>
-            <p class="eyebrow">Technology stack</p>
+            <p class="eyebrow">{t('Technology stack', 'Teknoloji yığını')}</p>
             <ul class="pc__stack">
               {d.stack.map((s) => <li>{s}</li>)}
             </ul>
@@ -146,7 +149,7 @@ const ld = {
           d.screenshots.length > 0 && (
             <section class="pc__shots" aria-labelledby="shots-h">
               <h2 id="shots-h" class="eyebrow">
-                <b>■</b> Screenshots
+                <b>■</b> {t('Screenshots', 'Ekran görüntüleri')}
               </h2>
               <div class="pc__gallery">
                 {d.screenshots.map((s) => (
@@ -163,9 +166,9 @@ const ld = {
         {
           d.tags.length > 0 && (
             <p class="tags" data-pagefind-ignore>
-              {d.tags.map((t) => (
-                <a class="tag" href={href.tag(t)}>
-                  {t}
+              {d.tags.map((tg) => (
+                <a class="tag" href={href.tag(tg)}>
+                  {tg}
                 </a>
               ))}
             </p>
@@ -177,7 +180,7 @@ const ld = {
     {
       nextProject && nextProject.id !== entry.id && (
         <a href={href.project(nextProject.id)} class="wrap pc__next" data-pagefind-ignore>
-          <span class="eyebrow">Next project</span>
+          <span class="eyebrow">{t('Next project', 'Sonraki proje')}</span>
           <span class="display pc__nexttitle">
             {nextProject.data.title} <ArrowUpRight aria-hidden="true" />
           </span>

@@ -1,0 +1,7 @@
+---
+/* Turkish page: same template as /tags/[tag].astro, rendered with Astro.currentLocale = 'tr'. */
+import Page from '../../tags/[tag].astro';
+export { getStaticPaths } from '../../tags/[tag].astro';
+---
+
+<Page {...Astro.props} />

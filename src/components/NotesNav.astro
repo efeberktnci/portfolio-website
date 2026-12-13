@@ -8,10 +8,12 @@ interface Props {
   anchors?: boolean;
 }
 const { tree, current, anchors = false } = Astro.props;
+import { asLang, pick } from '../i18n';
+const t = pick(Astro.currentLocale);
 ---
 
-<nav class="nn" aria-label="Knowledge base">
-  <p class="eyebrow">Categories</p>
+<nav class="nn" aria-label={t('Knowledge base', 'Bilgi bankası')}>
+  <p class="eyebrow">{t('Categories', 'Kategoriler')}</p>
   <ul>
     {
       tree.map((c) => {

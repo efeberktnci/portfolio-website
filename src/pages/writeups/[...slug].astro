@@ -1,9 +1,9 @@
 ---
-import { render } from 'astro:content';
 import ArticleLayout from '../../layouts/ArticleLayout.astro';
 import MachinePanel from '../../components/MachinePanel.astro';
 import Difficulty from '../../components/Difficulty.astro';
-import { getWriteups, getMachines, readingTime, related, prevNext, href, type Writeup } from '../../lib/content';
+import { getWriteups, getMachines, readingTime, related, prevNext, href, renderEntry, type Writeup } from '../../lib/content';
+import { asLang, pick } from '../../i18n';
 
 export async function getStaticPaths() {
   const all = await getWriteups();
@@ -15,9 +15,12 @@ interface Props {
   entry: Writeup;
   all: Writeup[];
 }
-const { entry, all } = Astro.props;
-const { Content, headings } = await render(entry);
-const machines = await getMachines();
+const lang = asLang(Astro.currentLocale);
+const t = pick(lang);
+const all = (await getWriteups(lang)).filter((w) => !w.data.machine);
+const entry = all.find((w) => w.id === Astro.props.entry.id) ?? Astro.props.entry;
+const { Content, headings } = await renderEntry(entry);
+const machines = await getMachines(lang);
 const machine = entry.data.machine ? machines.find((m) => m.id === entry.data.machine!.id) : undefined;
 const { prev, next } = prevNext(all, entry.id);
 const toSimple = (w?: Writeup) => (w ? { title: w.data.title, url: href.writeup(w.id), kind: 'Writeup' } : undefined);
@@ -25,7 +28,7 @@ const toSimple = (w?: Writeup) => (w ? { title: w.data.title, url: href.writeup(
 
 <ArticleLayout
   kind="Writeup"
-  crumbs={[{ label: 'Writeups', href: '/writeups/' }]}
+  crumbs={[{ label: t('Writeups', 'Writeup’lar'), href: '/writeups/' }]}
   title={entry.data.title}
   description={entry.data.description}
   pubDate={entry.data.pubDate}
@@ -47,7 +50,7 @@ const toSimple = (w?: Writeup) => (w ? { title: w.data.title, url: href.writeup(
     machine && (
       <Fragment slot="meta">
         <div>
-          <dt>Difficulty</dt>
+          <dt>{t('Difficulty', 'Zorluk')}</dt>
           <dd>
             <Difficulty level={machine.data.difficulty} />
           </dd>

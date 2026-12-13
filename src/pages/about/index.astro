@@ -4,30 +4,34 @@ import PageHead from '../../components/PageHead.astro';
 import Wordmark from '../../components/Wordmark.astro';
 import SocialIcon from '../../components/SocialIcon.astro';
 import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
-import { identity, links, profile, currentFocus } from '../../site.config';
+import { siteCopy } from '../../site.config';
+import { asLang, pick } from '../../i18n';
 import { socials } from '../../lib/socials';
 import { getTagIndex, getCerts, label, fmtDate } from '../../lib/content';
 
-const [tagIndex, certs] = await Promise.all([getTagIndex(), getCerts()]);
+const lang = asLang(Astro.currentLocale);
+const t = pick(lang);
+const { identity, links, profile, currentFocus } = siteCopy(lang);
+const [tagIndex, certs] = await Promise.all([getTagIndex(lang), getCerts(lang)]);
 // Skills are evidenced by real content carrying the configured tags.
 const skills = profile.skills.map((s) => {
   const seen = new Set<string>();
-  const evidence = s.tags.flatMap((t) => tagIndex.get(t) ?? []).filter((e) => !seen.has(e.url) && seen.add(e.url));
+  const evidence = s.tags.flatMap((tg) => tagIndex.get(tg) ?? []).filter((e) => !seen.has(e.url) && seen.add(e.url));
   return { ...s, evidence };
 });
 const social = socials();
 const sections = [
-  { id: 'intro', label: 'Introduction' },
-  ...(profile.education.length ? [{ id: 'education', label: 'Education' }] : []),
-  { id: 'skills', label: 'Skills & evidence' },
-  ...(certs.length ? [{ id: 'certs', label: 'Certifications' }] : []),
-  { id: 'focus', label: 'Learning & goals' },
-  { id: 'contact', label: 'Contact' },
+  { id: 'intro', label: t('Introduction', 'Giriş') },
+  ...(profile.education.length ? [{ id: 'education', label: t('Education', 'Eğitim') }] : []),
+  { id: 'skills', label: t('Skills & evidence', 'Beceriler ve kanıtlar') },
+  ...(certs.length ? [{ id: 'certs', label: t('Certifications', 'Sertifikalar') }] : []),
+  { id: 'focus', label: t('Learning & goals', 'Öğrenme ve hedefler') },
+  { id: 'contact', label: t('Contact', 'İletişim') },
 ];
 ---
 
-<BaseLayout title="About" description={`${identity.displayName} — ${identity.role}. Background, skills evidenced by published work, certifications and contact.`} ogType="profile" searchable searchType="Page">
-  <PageHead index="08" label="Profile" title={identity.displayName} lede={identity.role}>
+<BaseLayout title={t('About', 'Hakkımda')} description={t(`${identity.displayName} — ${identity.role}. Background, skills evidenced by published work, certifications and contact.`, `${identity.displayName} — ${identity.role}. Geçmiş, yayımlanmış çalışmalarla kanıtlanan beceriler, sertifikalar ve iletişim.`)} ogType="profile" searchable searchType="Page">
+  <PageHead index="08" label={t('Profile', 'Profil')} title={identity.displayName} lede={identity.role}>
     <Fragment slot="aside">
       {
         identity.availability.show && (
@@ -41,14 +45,14 @@ const sections = [
       {
         links.cv && (
           <a class="btn btn--invert" href={links.cv} download data-magnetic>
-            <SocialIcon name="cv" size={15} /> CV English
+            <SocialIcon name="cv" size={15} /> {t('CV English', 'CV İngilizce')}
           </a>
         )
       }
       {
         links.cvTr && (
           <a class="btn btn--invert" href={links.cvTr} hreflang="tr" download data-magnetic>
-            <SocialIcon name="cv" size={15} /> CV Turkish
+            <SocialIcon name="cv" size={15} /> {t('CV Turkish', 'CV Türkçe')}
           </a>
         )
       }
@@ -59,9 +63,9 @@ const sections = [
     <aside class="ab__side" data-pagefind-ignore>
       <div class="ab__sticky">
         <div class="ab__portrait">
-          {identity.photo ? <img src={identity.photo} alt={`Portrait of ${identity.displayName}`} width="480" height="600" loading="lazy" /> : <div class="ab__mono" aria-hidden="true"><Wordmark size="lg" showText={false} /></div>}
+          {identity.photo ? <img src={identity.photo} alt={t(`Portrait of ${identity.displayName}`, `${identity.displayName} portresi`)} width="480" height="600" loading="lazy" /> : <div class="ab__mono" aria-hidden="true"><Wordmark size="lg" showText={false} /></div>}
         </div>
-        <nav aria-label="On this page" class="ab__toc">
+        <nav aria-label={t('On this page', 'Bu sayfada')} class="ab__toc">
           <ol>{sections.map((s, i) => <li><a href={`#${s.id}`}><span class="mono">{String(i + 1).padStart(2, '0')}</span>{s.label}</a></li>)}</ol>
         </nav>
       </div>
@@ -69,12 +73,12 @@ const sections = [
 
     <div class="ab__main">
       <section id="intro" class="ab__sec">
-        <h2 class="eyebrow"><b>01</b> Introduction</h2>
+        <h2 class="eyebrow"><b>01</b> {t('Introduction', 'Giriş')}</h2>
         <div class="ab__bio">{identity.bio.map((p) => <p>{p}</p>)}</div>
         {
           profile.interests.length > 0 && (
             <>
-              <h3 class="ab__h3">Interests</h3>
+              <h3 class="ab__h3">{t('Interests', 'İlgi alanları')}</h3>
               <ul class="ab__list">{profile.interests.map((i) => <li>{i}</li>)}</ul>
             </>
           )
@@ -84,7 +88,7 @@ const sections = [
       {
         profile.education.length > 0 && (
           <section id="education" class="ab__sec">
-            <h2 class="eyebrow"><b>■</b> Education</h2>
+            <h2 class="eyebrow"><b>■</b> {t('Education', 'Eğitim')}</h2>
             <ul class="ab__rows">
               {profile.education.map((e) => (
                 <li>
@@ -99,15 +103,15 @@ const sections = [
       }
 
       <section id="skills" class="ab__sec">
-        <h2 class="eyebrow"><b>■</b> Skills &amp; evidence</h2>
-        <p class="dim ab__note">No percentages. Each area links to the published work that demonstrates it.</p>
+        <h2 class="eyebrow"><b>■</b> {t('Skills & evidence', 'Beceriler ve kanıtlar')}</h2>
+        <p class="dim ab__note">{t('No percentages. Each area links to the published work that demonstrates it.', 'Yüzde yok. Her alan, onu kanıtlayan yayımlanmış çalışmalara bağlanır.')}</p>
         <ul class="ab__skills">
           {
             skills.map((s) => (
               <li>
                 <div class="ab__sk-h">
                   <span class="ab__rt">{s.area}</span>
-                  <span class="mono muted">{s.evidence.length} {s.evidence.length === 1 ? 'entry' : 'entries'}</span>
+                  <span class="mono muted">{s.evidence.length} {t(s.evidence.length === 1 ? 'entry' : 'entries', 'içerik')}</span>
                 </div>
                 {s.evidence.length ? (
                   <ul class="ab__ev">
@@ -119,7 +123,7 @@ const sections = [
                     ))}
                   </ul>
                 ) : (
-                  <p class="muted ab__none">Evidence will appear as work tagged {s.tags.map((t) => `#${t}`).join(', ')} is published.</p>
+                  <p class="muted ab__none">{t('Evidence will appear as work tagged', 'Kanıtlar,')} {s.tags.map((tg) => `#${tg}`).join(', ')} {t('is published.', 'etiketli çalışmalar yayımlandıkça burada görünecek.')}</p>
                 )}
               </li>
             ))
@@ -130,7 +134,7 @@ const sections = [
       {
         certs.length > 0 && (
           <section id="certs" class="ab__sec">
-            <h2 class="eyebrow"><b>■</b> Certifications</h2>
+            <h2 class="eyebrow"><b>■</b> {t('Certifications', 'Sertifikalar')}</h2>
             <ul class="ab__rows">
               {certs.map((c) => (
                 <li>
@@ -139,7 +143,7 @@ const sections = [
                     {c.data.demo && <span class="demo-flag">demo</span>}
                   </span>
                   <span class="dim">{c.data.issuer}</span>
-                  <span class="mono muted">{c.data.status === 'earned' ? fmtDate(c.data.date, 'month') : label(c.data.status)}</span>
+                  <span class="mono muted">{c.data.status === 'earned' ? fmtDate(c.data.date, 'month', lang) : label(c.data.status, lang)}</span>
                 </li>
               ))}
             </ul>
@@ -148,14 +152,14 @@ const sections = [
       }
 
       <section id="focus" class="ab__sec">
-        <h2 class="eyebrow"><b>■</b> Learning &amp; goals</h2>
+        <h2 class="eyebrow"><b>■</b> {t('Learning & goals', 'Öğrenme ve hedefler')}</h2>
         <dl class="ab__focus">
           {currentFocus.items.map((it) => <div><dt class="mono">{it.label}</dt><dd>{it.value}</dd></div>)}
         </dl>
         {
           profile.goals.length > 0 && (
             <>
-              <h3 class="ab__h3">Professional goals</h3>
+              <h3 class="ab__h3">{t('Professional goals', 'Profesyonel hedefler')}</h3>
               <ul class="ab__list">{profile.goals.map((g) => <li>{g}</li>)}</ul>
             </>
           )
@@ -163,12 +167,12 @@ const sections = [
       </section>
 
       <section id="contact" class="ab__sec">
-        <h2 class="eyebrow"><b>■</b> Contact</h2>
+        <h2 class="eyebrow"><b>■</b> {t('Contact', 'İletişim')}</h2>
         {
           links.email ? (
             <a class="h2 link ab__mail" href={`mailto:${links.email}`}>{links.email}</a>
           ) : (
-            <p class="dim">Reach out through any of the profiles below.</p>
+            <p class="dim">{t('Reach out through any of the profiles below.', 'Aşağıdaki profillerin herhangi birinden ulaşabilirsiniz.')}</p>
           )
         }
         {
@@ -183,7 +187,7 @@ const sections = [
               ))}
             </ul>
           ) : (
-            <p class="muted ab__none">Profiles appear here once added to <code>src/site.config.ts</code>.</p>
+            <p class="muted ab__none">{t('Profiles appear here once added to', 'Profiller şu dosyaya eklenince burada görünür:')} <code>src/site.config.ts</code>.</p>
           )
         }
       </section>

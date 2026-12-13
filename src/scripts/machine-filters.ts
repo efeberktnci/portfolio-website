@@ -63,7 +63,7 @@ export function initMachineFilters() {
     }
     views.forEach((v) => (v.hidden = v.dataset.mxView !== view));
     viewBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
-    countEl.textContent = `${shown} machine${shown === 1 ? '' : 's'}`;
+    countEl.textContent = document.documentElement.lang === 'tr' ? `${shown} makine` : `${shown} machine${shown === 1 ? '' : 's'}`;
     if (empty) empty.hidden = shown > 0;
 
     const url = new URL(location.href);

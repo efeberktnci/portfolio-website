@@ -1,15 +1,17 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { pick } from '../i18n';
+const t = pick(Astro.currentLocale);
 ---
 
-<BaseLayout title="Not found" description="This page does not exist." noindex>
+<BaseLayout title={t('Not found', 'Bulunamadı')} description={t('This page does not exist.', 'Bu sayfa mevcut değil.')} noindex>
   <section class="wrap nf">
-    <p class="eyebrow"><b>404</b> / Not found</p>
-    <h1 class="display">Nothing on <span class="dim">this port.</span></h1>
-    <p class="lede">The page you requested doesn't exist — it may have moved, or the link was mistyped.</p>
+    <p class="eyebrow"><b>404</b> / {t('Not found', 'Bulunamadı')}</p>
+    <h1 class="display">{t('Nothing on', 'Bu portta')} <span class="dim">{t('this port.', 'hiçbir şey yok.')}</span></h1>
+    <p class="lede">{t("The page you requested doesn't exist — it may have moved, or the link was mistyped.", 'İstediğiniz sayfa mevcut değil — taşınmış olabilir ya da bağlantı yanlış yazılmış.')}</p>
     <div class="nf__cta">
-      <a class="btn btn--primary" href="/">Back home</a>
-      <button type="button" class="btn" data-palette-open>Search the archive</button>
+      <a class="btn btn--primary" href="/">{t('Back home', 'Ana sayfaya dön')}</a>
+      <button type="button" class="btn" data-palette-open>{t('Search the archive', 'Arşivde ara')}</button>
     </div>
   </section>
 </BaseLayout>

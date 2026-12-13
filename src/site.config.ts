@@ -124,3 +124,71 @@ export const nav = [
   { href: '/research/', label: 'Research' },
   { href: '/about/', label: 'About' },
 ] as const;
+
+/* ── Turkish copy ───────────────────────────────────────────────────────────
+ * Same shape as above, prose only. Read through siteCopy(lang) so a page
+ * always gets one consistent language.
+ */
+const tr = {
+  site: {
+    description:
+      'Efeberk Tancı — sızma testi laboratuvarlarını, writeup’ları ve güvenlik notlarını belgeleyen bir bilgisayar mühendisliği öğrencisi.',
+  },
+  identity: {
+    role: 'Bilgisayar Mühendisliği Öğrencisi · Sızma Testi ve Güvenlik',
+    statement: 'Sistemleri keşfetmek. Zafiyetleri anlamak. Daha iyi savunmalar kurmak.',
+    intro:
+      'Kırdığım makinelerin, tuttuğum notların, geliştirdiğim araçların ve yayımladığım araştırmaların çalışan bir arşivi — öğrendikçe, dürüstçe ve herkese açık şekilde belgeleniyor.',
+    bio: [
+      'Bilgisayar mühendisliği öğrencisiyim. Sızma testi ve siber güvenlik laboratuvarları üzerinde çalışıyor, öğrendiklerimi teknik notlar ve writeup’larla belgeliyorum.',
+      'Ağ güvenliği, uygulama güvenliği ve savunma tarafındaki becerilerimi uygulamalı projelerle geliştiriyorum.',
+    ],
+    availability: { show: true, label: 'Staj ve junior güvenlik pozisyonlarına açığım' },
+  },
+  currentFocus: {
+    items: [
+      { label: 'Pratik', value: 'Hack The Box laboratuvarları' },
+      { label: 'Yazıyorum', value: 'Tamamladığım laboratuvarlar için teknik writeup’lar' },
+      { label: 'Çalışıyorum', value: 'Sızma testi, ağ ve sistem güvenliği' },
+    ],
+  },
+  profile: {
+    education: [
+      { title: 'Bilgisayar Mühendisliği (Lisans)', org: 'VIZJA University', period: '3. sınıf, 2. dönem · GNO 4.44 / 5.00' },
+    ],
+    interests: ['Sızma testi', 'Ağ ve sistem güvenliği', 'Web uygulama güvenliği', 'SOC analizi ve tespit'],
+    goals: [
+      'Tamamladığım her laboratuvarı yalnızca bir saldırı yoluyla değil, savunma tarafındaki dersiyle birlikte belgelemek.',
+      'CompTIA Security+ (SY0-701) ve HTB CPTS almak — iki sınav da 2027 için planlandı.',
+    ],
+    skills: [
+      'Keşif ve bilgi toplama',
+      'Web istismarı',
+      'Yetki yükseltme',
+      'Active Directory',
+      'Python ve otomasyon',
+      'Ağ',
+    ],
+  },
+  nav: ['Ana sayfa', 'Makineler', 'Writeup’lar', 'Projeler', 'Notlar', 'Araştırma', 'Hakkımda'],
+} as const;
+
+/** Every piece of identity copy in one language. */
+export function siteCopy(lang?: string) {
+  if (lang !== 'tr') return { site, identity, currentFocus, profile, nav, links, features };
+  return {
+    site: { ...site, ...tr.site, lang: 'tr', locale: 'tr_TR' },
+    identity: { ...identity, ...tr.identity },
+    currentFocus: { ...currentFocus, items: tr.currentFocus.items },
+    profile: {
+      ...profile,
+      education: tr.profile.education,
+      interests: tr.profile.interests,
+      goals: tr.profile.goals,
+      skills: profile.skills.map((s, i) => ({ ...s, area: tr.profile.skills[i] ?? s.area })),
+    },
+    nav: nav.map((n, i) => ({ ...n, label: tr.nav[i] ?? n.label })),
+    links,
+    features,
+  };
+}

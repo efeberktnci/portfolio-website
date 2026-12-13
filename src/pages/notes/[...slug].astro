@@ -1,8 +1,8 @@
 ---
-import { render } from 'astro:content';
 import ArticleLayout from '../../layouts/ArticleLayout.astro';
 import NotesNav from '../../components/NotesNav.astro';
-import { getNotes, buildNoteTree, noteCategory, categoryLabel, readingTime, related, href, type Note } from '../../lib/content';
+import { getNotes, buildNoteTree, noteCategory, categoryLabel, readingTime, related, href, renderEntry, type Note } from '../../lib/content';
+import { asLang, pick } from '../../i18n';
 
 export async function getStaticPaths() {
   const all = await getNotes();
@@ -12,24 +12,27 @@ interface Props {
   entry: Note;
   all: Note[];
 }
-const { entry, all } = Astro.props;
-const { Content, headings } = await render(entry);
-const tree = buildNoteTree(all);
+const lang = asLang(Astro.currentLocale);
+const t = pick(lang);
+const all = await getNotes(lang);
+const entry = all.find((n) => n.id === Astro.props.entry.id) ?? Astro.props.entry;
+const { Content, headings } = await renderEntry(entry);
+const tree = buildNoteTree(all, lang);
 const cat = noteCategory(entry);
 // Explicit cross-references first, then tag-related notes.
 const explicit = entry.data.related.map((r) => all.find((n) => n.id === r.id)).filter(Boolean) as Note[];
 const rel = [...explicit, ...related(entry, all, 3).filter((n) => !explicit.includes(n))].slice(0, 3);
 const siblings = all.filter((n) => noteCategory(n) === cat);
 const i = siblings.findIndex((n) => n.id === entry.id);
-const toSimple = (n?: Note) => (n ? { title: n.data.title, url: href.note(n.id), kind: categoryLabel(noteCategory(n)) } : undefined);
+const toSimple = (n?: Note) => (n ? { title: n.data.title, url: href.note(n.id), kind: categoryLabel(noteCategory(n), lang) } : undefined);
 ---
 
 <ArticleLayout
   kind="Note"
-  badge={categoryLabel(cat)}
+  badge={categoryLabel(cat, lang)}
   crumbs={[
-    { label: 'Notes', href: '/notes/' },
-    { label: categoryLabel(cat), href: `/notes/#cat-${cat}` },
+    { label: t('Notes', 'Notlar'), href: '/notes/' },
+    { label: categoryLabel(cat, lang), href: `/notes/#cat-${cat}` },
   ]}
   title={entry.data.title}
   description={entry.data.description}

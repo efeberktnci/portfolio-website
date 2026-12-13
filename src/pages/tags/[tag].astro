@@ -3,18 +3,21 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
 import EntryList from '../../components/EntryList.astro';
 import { getTagIndex, type TaggedItem } from '../../lib/content';
+import { asLang, pick } from '../../i18n';
 
 export async function getStaticPaths() {
   const index = await getTagIndex();
   return [...index.entries()].map(([tag, items]) => ({ params: { tag }, props: { items } }));
 }
 const { tag } = Astro.params;
-const { items } = Astro.props as { items: TaggedItem[] };
+const lang = asLang(Astro.currentLocale);
+const t = pick(lang);
+const items: TaggedItem[] = (await getTagIndex(lang)).get(tag!) ?? (Astro.props as { items: TaggedItem[] }).items;
 ---
 
-<BaseLayout title={`#${tag}`} description={`Machines, writeups, notes, projects and research tagged “${tag}”.`}>
-  <PageHead index="#" label="Tag" title={`#${tag}`} lede={`${items.length} ${items.length === 1 ? 'entry' : 'entries'} across the archive.`}>
-    <Fragment slot="aside"><a class="arrow-link" href="/tags/">All tags</a></Fragment>
+<BaseLayout title={`#${tag}`} description={t(`Machines, writeups, notes, projects and research tagged “${tag}”.`, `“${tag}” etiketli makineler, writeup’lar, notlar, projeler ve araştırmalar.`)}>
+  <PageHead index="#" label={t('Tag', 'Etiket')} title={`#${tag}`} lede={t(`${items.length} ${items.length === 1 ? 'entry' : 'entries'} across the archive.`, `Arşivde ${items.length} içerik.`)}>
+    <Fragment slot="aside"><a class="arrow-link" href="/tags/">{t('All tags', 'Tüm etiketler')}</a></Fragment>
   </PageHead>
   <div class="wrap section">
     <EntryList entries={items.map((i) => ({ ...i }))} />

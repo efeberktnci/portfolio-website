@@ -5,8 +5,12 @@ import MachineCard from '../../components/MachineCard.astro';
 import MachineTable from '../../components/MachineTable.astro';
 import { getMachines, getWriteups, label } from '../../lib/content';
 import { PLATFORMS, OSES, DIFFICULTIES } from '../../content.config';
+import { asLang, pick } from '../../i18n';
 
-const [machines, writeups] = await Promise.all([getMachines(), getWriteups()]);
+const lang = asLang(Astro.currentLocale);
+const t = pick(lang);
+
+const [machines, writeups] = await Promise.all([getMachines(lang), getWriteups(lang)]);
 const writeupFor = Object.fromEntries(writeups.filter((w) => w.data.machine).map((w) => [w.data.machine!.id, w.id]));
 
 const count = (key: 'platform' | 'os' | 'difficulty' | 'status', v: string) => machines.filter((m) => m.data[key] === v).length;
@@ -19,31 +23,31 @@ const maxN = Math.max(1, ...dist.map((x) => x.n));
 
 const filters = [
   { key: 'platform', label: 'Platform', options: PLATFORMS },
-  { key: 'os', label: 'OS', options: OSES },
-  { key: 'difficulty', label: 'Difficulty', options: DIFFICULTIES },
-  { key: 'status', label: 'Status', options: ['completed', 'in-progress', 'abandoned'] },
+  { key: 'os', label: t('OS', 'İşletim sistemi'), options: OSES },
+  { key: 'difficulty', label: t('Difficulty', 'Zorluk'), options: DIFFICULTIES },
+  { key: 'status', label: t('Status', 'Durum'), options: ['completed', 'in-progress', 'abandoned'] },
 ] as const;
 ---
 
 <BaseLayout
-  title="Machines"
-  description="Archive of completed lab machines — platform, operating system, difficulty, techniques and writeups. Filterable and searchable."
+  title={t('Machines', 'Makineler')}
+  description={t('Archive of completed lab machines — platform, operating system, difficulty, techniques and writeups. Filterable and searchable.', 'Tamamlanan laboratuvar makinelerinin arşivi — platform, işletim sistemi, zorluk, teknikler ve writeup’lar. Filtrelenebilir ve aranabilir.')}
 >
   <PageHead
     index="01"
-    label="Archive"
-    title="Machines"
-    lede="Every box I have worked through, in one place: what it ran, how hard it was, what it taught me — and a writeup wherever disclosure rules allow."
+    label={t('Archive', 'Arşiv')}
+    title={t('Machines', 'Makineler')}
+    lede={t('Every box I have worked through, in one place: what it ran, how hard it was, what it taught me — and a writeup wherever disclosure rules allow.', 'Üzerinde çalıştığım her makine tek yerde: ne çalıştırıyordu, ne kadar zordu, bana ne öğretti — ve paylaşım kurallarının izin verdiği her yerde bir writeup.')}
   >
     <Fragment slot="aside">
-      <p class="mono muted">{machines.length} logged · {rooted} fully owned</p>
-      <div class="dist" aria-label="Machines by difficulty">
+      <p class="mono muted">{t(`${machines.length} logged · ${rooted} fully owned`, `${machines.length} kayıt · ${rooted} tamamen ele geçirildi`)}</p>
+      <div class="dist" aria-label={t('Machines by difficulty', 'Zorluğa göre makineler')}>
         {
           dist.map(({ d, n }) => (
             <div class:list={['dist__col', `dist__col--${d}`]}>
               <span class="dist__bar" style={`--h:${(n / maxN) * 100}%`} />
               <span class="dist__n mono tabular">{n}</span>
-              <span class="dist__l mono">{label(d)}</span>
+              <span class="dist__l mono">{label(d, lang)}</span>
             </div>
           ))
         }
@@ -55,63 +59,63 @@ const filters = [
     {
       machines.length ? (
         <>
-          <form class="mx__tools" role="search" aria-label="Filter machines" data-mx-form>
+          <form class="mx__tools" role="search" aria-label={t('Filter machines', 'Makineleri filtrele')} data-mx-form>
             <div class="mx__search">
               <label for="mx-q" class="sr-only">
-                Search machines
+                {t('Search machines', 'Makinelerde ara')}
               </label>
-              <input id="mx-q" name="q" type="search" placeholder="Search by name or tag…" autocomplete="off" />
+              <input id="mx-q" name="q" type="search" placeholder={t('Search by name or tag…', 'Ad veya etikete göre ara…')} autocomplete="off" />
             </div>
             {filters.map((f) => (
               <div class="mx__field">
                 <label for={`mx-${f.key}`}>{f.label}</label>
                 <select id={`mx-${f.key}`} name={f.key}>
-                  <option value="">All</option>
+                  <option value="">{t('All', 'Tümü')}</option>
                   {f.options.map((o) => (
                     <option value={o} disabled={count(f.key, o) === 0}>
-                      {label(o)} ({count(f.key, o)})
+                      {label(o, lang)} ({count(f.key, o)})
                     </option>
                   ))}
                 </select>
               </div>
             ))}
             <div class="mx__field">
-              <label for="mx-tag">Technique tag</label>
+              <label for="mx-tag">{t('Technique tag', 'Teknik etiketi')}</label>
               <select id="mx-tag" name="tag">
-                <option value="">All</option>
-                {tags.map((t) => (
-                  <option value={t}>{t}</option>
+                <option value="">{t('All', 'Tümü')}</option>
+                {tags.map((tg) => (
+                  <option value={tg}>{tg}</option>
                 ))}
               </select>
             </div>
             <div class="mx__field">
-              <label for="mx-sort">Sort</label>
+              <label for="mx-sort">{t('Sort', 'Sırala')}</label>
               <select id="mx-sort" name="sort">
-                <option value="date-desc">Newest first</option>
-                <option value="date-asc">Oldest first</option>
-                <option value="name">Name A–Z</option>
-                <option value="difficulty">Difficulty</option>
+                <option value="date-desc">{t('Newest first', 'En yeni')}</option>
+                <option value="date-asc">{t('Oldest first', 'En eski')}</option>
+                <option value="name">{t('Name A–Z', 'Ad A–Z')}</option>
+                <option value="difficulty">{t('Difficulty', 'Zorluk')}</option>
               </select>
             </div>
             <div class="mx__bar">
               <p class="mono mx__count" role="status" aria-live="polite" data-mx-count>
-                {machines.length} machines
+                {t(`${machines.length} machines`, `${machines.length} makine`)}
               </p>
               <button type="reset" class="btn btn--sm" data-mx-reset>
-                Reset
+                {t('Reset', 'Sıfırla')}
               </button>
-              <div class="mx__view" role="group" aria-label="View">
+              <div class="mx__view" role="group" aria-label={t('View', 'Görünüm')}>
                 <button type="button" class="btn btn--sm" data-view="grid" aria-pressed="true">
-                  Grid
+                  {t('Grid', 'Kart')}
                 </button>
                 <button type="button" class="btn btn--sm" data-view="list" aria-pressed="false">
-                  List
+                  {t('List', 'Liste')}
                 </button>
               </div>
             </div>
           </form>
 
-          <ul class="mx__grid" data-mx-view="grid" aria-label="Machines">
+          <ul class="mx__grid" data-mx-view="grid" aria-label={t('Machines', 'Makineler')}>
             {machines.map((m) => (
               <MachineCard machine={m} hasWriteup={!!writeupFor[m.id]} />
             ))}
@@ -120,13 +124,13 @@ const filters = [
             <MachineTable machines={machines} writeupFor={writeupFor} filterable />
           </div>
           <div class="empty" data-mx-empty hidden>
-            <p class="empty__title">No machines match these filters.</p>
-            <p>Try removing a filter or clearing the search.</p>
+            <p class="empty__title">{t('No machines match these filters.', 'Bu filtrelere uyan makine yok.')}</p>
+            <p>{t('Try removing a filter or clearing the search.', 'Bir filtreyi kaldırmayı veya aramayı temizlemeyi deneyin.')}</p>
           </div>
         </>
       ) : (
         <div class="empty">
-          <p class="empty__title">The archive is empty.</p>
+          <p class="empty__title">{t('The archive is empty.', 'Arşiv boş.')}</p>
           <p>
             Log your first machine with <code>npm run new:machine</code>.
           </p>
