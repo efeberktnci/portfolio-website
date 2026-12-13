@@ -1,0 +1,240 @@
+---
+/**
+ * Hero board of the tools used in the machines, writeups and labs.
+ * Logos live in public/tools/, the list in src/data/tools.json.
+ * Tiles rest in greyscale and a few light up in their brand colour at a time.
+ */
+import tools from '../data/tools.json';
+import { pick } from '../i18n';
+
+const t = pick(Astro.currentLocale);
+---
+
+<div class="tw" data-tw role="img" aria-label={t('Tools I use: ', 'Kullandığım araçlar: ') + tools.map((x) => x.name).join(', ')}>
+  <div class="tw__glow" aria-hidden="true"></div>
+  <ul class="tw__grid" aria-hidden="true">
+    {
+      tools.map((tool, i) => (
+        <li
+          class="tw__tile"
+          title={tool.name}
+          style={`--c:${tool.color};--dl:${(0.2 + ((i % 4) + Math.floor(i / 4)) * 0.09).toFixed(2)}s;--fd:${(5 + ((i * 37) % 7) * 0.6).toFixed(1)}s;--fo:${(-(i * 0.9) % 6).toFixed(1)}s`}
+        >
+          {'src' in tool && tool.src ? (
+            <img
+              src={tool.src}
+              alt=""
+              class:list={[{ wide: 'wide' in tool && tool.wide }]}
+              data-knockout={'knockout' in tool && tool.knockout ? '' : undefined}
+              loading="eager"
+              decoding="async"
+              draggable="false"
+            />
+          ) : (
+            <svg viewBox="0 0 24 24">
+              <path d={'path' in tool ? tool.path : ''} />
+            </svg>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<script>
+  function init() {
+    const root = document.querySelector<HTMLElement>('[data-tw]');
+    if (!root || root.dataset.ready) return;
+    root.dataset.ready = '1';
+    const grid = root.querySelector<HTMLElement>('.tw__grid')!;
+    const tiles = [...root.querySelectorAll<HTMLElement>('.tw__tile')];
+
+    // Photo-style logos ship on white: make the white transparent.
+    root.querySelectorAll<HTMLImageElement>('img[data-knockout]').forEach((img) => {
+      const run = () => {
+        const c = document.createElement('canvas');
+        c.width = img.naturalWidth;
+        c.height = img.naturalHeight;
+        const g = c.getContext('2d');
+        if (!g || !c.width) return;
+        g.drawImage(img, 0, 0);
+        const d = g.getImageData(0, 0, c.width, c.height);
+        for (let i = 0; i < d.data.length; i += 4) {
+          const m = Math.min(d.data[i], d.data[i + 1], d.data[i + 2]);
+          if (m > 235) d.data[i + 3] = 0;
+          else if (m > 210) d.data[i + 3] = (235 - m) * 10;
+        }
+        g.putImageData(d, 0, 0);
+        img.src = c.toDataURL();
+        img.removeAttribute('data-knockout');
+      };
+      if (img.complete) run();
+      else img.addEventListener('load', run, { once: true });
+    });
+
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    setTimeout(() => {
+      setInterval(() => {
+        if (document.hidden) return;
+        const off = tiles.filter((el) => !el.classList.contains('on'));
+        const el = off[(Math.random() * off.length) | 0];
+        if (!el) return;
+        el.classList.add('on');
+        setTimeout(() => el.classList.remove('on'), 2600);
+      }, 800);
+    }, 1400);
+
+    if (matchMedia('(hover: hover)').matches) {
+      addEventListener('pointermove', (e) => {
+        grid.style.setProperty('--px', (e.clientX / innerWidth - 0.5).toFixed(3));
+        grid.style.setProperty('--py', (e.clientY / innerHeight - 0.5).toFixed(3));
+      });
+    }
+  }
+  init();
+  document.addEventListener('astro:page-load', init);
+</script>
+
+<style>
+  .tw {
+    position: relative;
+    height: clamp(340px, 36vw, 520px);
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .tw__glow {
+    position: absolute;
+    inset: 5%;
+    background: radial-gradient(closest-side, rgb(124 58 237 / 0.14), transparent);
+    pointer-events: none;
+  }
+  .tw__grid {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 100%;
+    max-width: 540px;
+    translate: -50% -50%;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(10px, 1.4vw, 16px);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    transform: perspective(1600px) rotateX(calc(12deg + var(--py, 0) * 5deg)) rotateY(calc(-14deg + var(--px, 0) * 6deg)) rotateZ(-3deg);
+    transition: transform 1.2s var(--ease);
+  }
+  .tw__tile {
+    --c: #a78bfa;
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: 22%;
+    border: 1px solid rgb(255 255 255 / 0.055);
+    background:
+      radial-gradient(120% 90% at 50% 0%, rgb(255 255 255 / 0.045), transparent 60%),
+      linear-gradient(180deg, #111117, #0b0b0f);
+    display: grid;
+    place-items: center;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.05),
+      0 10px 24px -14px #000;
+    transition:
+      border-color 1s var(--ease),
+      box-shadow 1s var(--ease);
+  }
+  .tw__tile::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 1s var(--ease);
+    background: radial-gradient(80% 60% at 50% 100%, color-mix(in srgb, var(--c) 22%, transparent), transparent 70%);
+  }
+  .tw__tile svg {
+    width: 44%;
+    height: 44%;
+    fill: #3f3f4a;
+    transition:
+      fill 0.7s,
+      filter 0.7s;
+  }
+  .tw__tile img {
+    width: 56%;
+    height: 56%;
+    object-fit: contain;
+    filter: grayscale(1) brightness(0.8) contrast(1.05);
+    opacity: 0.6;
+    transition:
+      filter 1s var(--ease),
+      opacity 1s var(--ease);
+  }
+  .tw__tile img.wide {
+    width: 78%;
+    height: 78%;
+  }
+  .tw__tile.on,
+  .tw__tile:hover {
+    border-color: color-mix(in srgb, var(--c) 45%, transparent);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.08),
+      0 0 0 1px color-mix(in srgb, var(--c) 15%, transparent),
+      0 18px 44px -14px color-mix(in srgb, var(--c) 65%, transparent);
+  }
+  .tw__tile.on::after,
+  .tw__tile:hover::after {
+    opacity: 1;
+  }
+  .tw__tile.on svg,
+  .tw__tile:hover svg {
+    fill: var(--c);
+    filter: drop-shadow(0 0 12px color-mix(in srgb, var(--c) 55%, transparent));
+  }
+  .tw__tile.on img,
+  .tw__tile:hover img {
+    filter: none;
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .tw__glow {
+      animation: tw-breathe 9s ease-in-out infinite;
+    }
+    .tw__tile {
+      opacity: 0;
+      animation:
+        tw-in 1.2s var(--ease) var(--dl, 0s) forwards,
+        tw-bob var(--fd, 6s) ease-in-out var(--fo, 0s) infinite;
+    }
+  }
+  @keyframes tw-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes tw-bob {
+    50% {
+      translate: 0 -6px;
+    }
+  }
+  @keyframes tw-breathe {
+    50% {
+      opacity: 0.55;
+      transform: scale(1.06);
+    }
+  }
+  @media (max-width: 640px) {
+    .tw {
+      height: auto;
+      aspect-ratio: 4 / 3.2;
+    }
+    .tw__grid {
+      width: 92%;
+    }
+  }
+</style>

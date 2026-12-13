@@ -51,10 +51,7 @@ const props = (m: (typeof media)[number]) => ({
       media.length === 0 && (
         <div class="empty">
           <p class="empty__title">{t('No media yet.', 'Henüz medya yok.')}</p>
-          <p>
-            Add a video entry with <code>npm run new:media</code>. Host the video on YouTube, Instagram or LinkedIn — the site only stores
-            a thumbnail.
-          </p>
+          <p>{t('Machine walkthroughs and project demos will appear here soon.', 'Makine çözümü ve proje tanıtım videoları yakında burada olacak.')}</p>
         </div>
       )
     }

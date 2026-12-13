@@ -36,8 +36,7 @@ const social = socials();
       </ul>
     </nav>
 
-    <div class="hdr__tools">
-      <LangSwitch />
+    <div class="hdr__find">
       <button
         type="button"
         class="hdr__search"
@@ -49,6 +48,10 @@ const social = socials();
         <span class="hdr__search-label">{t('Search', 'Ara')}</span>
         <span class="hdr__kbd" aria-hidden="true"><kbd data-mod>Ctrl</kbd><kbd>K</kbd></span>
       </button>
+    </div>
+
+    <div class="hdr__tools">
+      <LangSwitch />
       <button type="button" class="hdr__menu" data-menu-open aria-haspopup="dialog" aria-controls="mobile-menu" aria-label={t('Open menu', 'Menüyü aç')}>
         <Menu size={20} aria-hidden="true" />
       </button>
@@ -120,7 +123,14 @@ const social = socials();
   }
   .hdr__nav {
     display: none;
-    flex: 1;
+    flex: none;
+  }
+  .hdr__find {
+    display: flex;
+    flex: none;
+  }
+  .hdr__search :global(svg) {
+    flex: none;
   }
   .hdr__nav ul {
     display: flex;
