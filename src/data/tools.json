@@ -1,0 +1,68 @@
+[
+  {
+    "name": "PowerShell",
+    "color": "#5391FE",
+    "src": "/tools/powershell.png"
+  },
+  {
+    "name": "Nmap",
+    "color": "#A78BFA",
+    "src": "/tools/nmap.png",
+    "wide": true
+  },
+  {
+    "name": "Burp Suite",
+    "color": "#FF6633",
+    "path": "M0 0v24h24V0Zm11.063 3.357h1.874v2.756L10.41 9.2h2.527v3.748h4.579l-4.578 5.592v2.104h-1.876v-2.758l2.528-3.086h-2.527V11.05h-4.58l4.58-5.592Z"
+  },
+  {
+    "name": "tcpdump",
+    "color": "#EF4444",
+    "src": "/tools/tcpdump.png",
+    "wide": true,
+    "knockout": true
+  },
+  {
+    "name": "Evil-WinRM",
+    "color": "#EF4444",
+    "src": "/tools/evil-winrm.png",
+    "wide": true
+  },
+  {
+    "name": "John the Ripper",
+    "color": "#FCC624",
+    "src": "/tools/john-the-ripper.svg"
+  },
+  {
+    "name": "Hydra",
+    "color": "#EF4444",
+    "src": "/tools/hydra.svg"
+  },
+  {
+    "name": "Gobuster",
+    "color": "#34D399",
+    "src": "/tools/gobuster.svg"
+  },
+  {
+    "name": "Responder",
+    "color": "#34D399",
+    "src": "/tools/responder.svg"
+  },
+  {
+    "name": "Wireshark",
+    "color": "#1679A7",
+    "src": "/tools/wireshark.jpg",
+    "knockout": true
+  },
+  {
+    "name": "Netcat",
+    "color": "#F4F4F5",
+    "src": "/tools/netcat.svg"
+  },
+  {
+    "name": "Wazuh",
+    "color": "#3595F9",
+    "src": "/tools/wazuh.svg",
+    "wide": true
+  }
+]

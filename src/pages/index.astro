@@ -1,7 +1,9 @@
 ---
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import KillChain from '../components/KillChain.astro';
+import ToolWall from '../components/ToolWall.astro';
+import ArchiveIcon from '@lucide/astro/icons/archive';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
 import SectionHead from '../components/SectionHead.astro';
 import MachineTable from '../components/MachineTable.astro';
 import EntryList, { type Entry } from '../components/EntryList.astro';
@@ -86,7 +88,7 @@ const features: Feature[] = [
 const [lead, ...rest] = features;
 
 const publications: Entry[] = [
-  ...writeups.map((w) => ({ kind: t('Writeup', 'Writeup'), title: w.data.title, url: writeupUrl(w), date: w.data.pubDate, description: w.data.description, meta: t(`${readingTime(w.body)} min`, `${readingTime(w.body)} dk`), demo: w.data.demo, draft: w.data.draft })),
+  ...writeups.filter((w) => !w.data.machine).map((w) => ({ kind: t('Writeup', 'Writeup'), title: w.data.title, url: writeupUrl(w), date: w.data.pubDate, description: w.data.description, meta: t(`${readingTime(w.body)} min`, `${readingTime(w.body)} dk`), demo: w.data.demo, draft: w.data.draft })),
   ...research.map((r) => ({ kind: t('Research', 'Araştırma'), title: r.data.title, url: href.research(r.id), date: r.data.pubDate, description: r.data.description, meta: t(`${readingTime(r.body)} min`, `${readingTime(r.body)} dk`), demo: r.data.demo, draft: r.data.draft })),
   ...notes.map((n) => ({ kind: t('Note', 'Not'), title: n.data.title, url: href.note(n.id), date: n.data.updatedDate ?? n.data.pubDate, description: n.data.description, meta: t(`${readingTime(n.body)} min`, `${readingTime(n.body)} dk`), demo: n.data.demo, draft: n.data.draft })),
 ]
@@ -112,43 +114,51 @@ const personLd = {
   <section class="hero" aria-labelledby="hero-title">
     <div class="wrap hero__grid">
       <div class="hero__copy">
-        <div class="hero__meta">
-          {
-            identity.availability.show && (
-              <span class="chip">
-                <span class="dot dot--live" aria-hidden="true" />
-                {identity.availability.label}
-              </span>
-            )
-          }
-          <span class="chip muted">{identity.role}</span>
-        </div>
+        <p class="hero__kicker">
+          <span class="hero__kline" aria-hidden="true"></span>{identity.displayName}<span class="hero__ksep" aria-hidden="true">/</span><span class="hero__kmuted">{t('Cyber security', 'Siber güvenlik')}</span>
+        </p>
 
         <h1 id="hero-title" class="display hero__title">
           {
             identity.statement
               .split(/(?<=\.)\s+/)
-              .map((line, i) => <span class:list={['hero__line', `l${i}`]}>{line}</span>)
+              .map((line, i, all) => {
+                if (i < all.length - 1) return <span class:list={['hero__line', `l${i}`]}>{line}</span>;
+                const cut = line.lastIndexOf(' ');
+                return (
+                  <span class:list={['hero__line', `l${i}`]}>
+                    {cut > 0 ? line.slice(0, cut + 1) : ''}
+                    <em>{line.slice(cut + 1)}</em>
+                  </span>
+                );
+              })
           }
         </h1>
 
         <p class="lede hero__intro">{identity.intro}</p>
 
         <div class="hero__cta">
-          <a class="btn btn--primary" href="/machines/" data-magnetic>{t('Explore the archive', 'Arşivi keşfet')} <ArrowUpRight aria-hidden="true" /></a>
+          <a class="btn btn--primary hero__btn" href="/machines/" data-magnetic><ArchiveIcon aria-hidden="true" /> {t('Explore the archive', 'Arşivi keşfet')} <ArrowRight class="hero__go" aria-hidden="true" /></a>
           {
             links.github && (
-              <a class="btn" href={links.github} rel="noopener noreferrer me" data-magnetic>
+              <a class="btn hero__btn" href={links.github} rel="noopener noreferrer me" data-magnetic>
                 <SocialIcon name="github" size={15} /> GitHub
               </a>
             )
           }
-          <span class="hero__hint mono">{t('or press', 'ya da')} <kbd data-mod>Ctrl</kbd> <kbd>K</kbd>{t('', ' tuşlarına basın')}</span>
+          {
+            identity.availability.show && (
+              <span class="hero__open" title={identity.availability.label}>
+                <i aria-hidden="true" />
+                {t('Open to internships', 'Staja açık')}
+              </span>
+            )
+          }
         </div>
       </div>
 
       <div class="hero__figure">
-        <KillChain />
+        <ToolWall />
       </div>
     </div>
 
@@ -312,11 +322,71 @@ const personLd = {
       gap: var(--s-6);
     }
   }
-  .hero__meta {
+  .hero__kicker {
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-3) var(--s-5);
+    align-items: center;
+    gap: 0.75rem;
     margin-bottom: var(--s-6);
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .hero__kline {
+    width: 28px;
+    height: 1px;
+    background: linear-gradient(90deg, var(--accent-strong), transparent);
+  }
+  .hero__ksep {
+    color: #3f3f4a;
+  }
+  .hero__kmuted {
+    color: var(--text-3);
+    font-weight: 400;
+  }
+  .hero__line em {
+    font-style: normal;
+    background: linear-gradient(95deg, #c4b5fd 0%, #a78bfa 55%, #7dd3fc 120%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .hero__btn :global(svg) {
+    width: 16px;
+    height: 16px;
+    flex: none;
+  }
+  .hero__btn :global(.hero__go) {
+    width: 14px;
+    height: 14px;
+    transition: transform var(--t-med) var(--ease-out);
+  }
+  .hero__btn:hover :global(.hero__go) {
+    transform: translateX(3px);
+  }
+  .hero__open {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: var(--s-2);
+    font-size: 0.85rem;
+    color: var(--text-3);
+  }
+  .hero__open i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #34d399;
+    animation: hero-ping 2.4s infinite;
+  }
+  @keyframes hero-ping {
+    0% {
+      box-shadow: 0 0 0 0 rgb(52 211 153 / 0.6);
+    }
+    70%,
+    100% {
+      box-shadow: 0 0 0 7px rgb(52 211 153 / 0);
+    }
   }
   .hero__title {
     display: flex;
@@ -327,12 +397,6 @@ const personLd = {
   }
   .hero__line.l1 {
     color: var(--text-3);
-  }
-  .hero__line.l2 {
-    background: linear-gradient(92deg, var(--text) 30%, var(--accent-strong) 110%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
   }
   @media (prefers-reduced-motion: no-preference) {
     .hero__line {
