@@ -1,0 +1,511 @@
+---
+/**
+ * One article layout for writeups, research and knowledge-base notes.
+ * Variants differ only in data passed in, never in duplicated markup.
+ */
+import type { MarkdownHeading } from 'astro';
+import { Image } from 'astro:assets';
+import BaseLayout from './BaseLayout.astro';
+import Toc from '../components/Toc.astro';
+import DemoNotice from '../components/DemoNotice.astro';
+import ArrowLeft from '@lucide/astro/icons/arrow-left';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import { fmtDate, isoDate, href as hrefs } from '../lib/content';
+import { identity } from '../site.config';
+
+export interface Crumb {
+  label: string;
+  href: string;
+}
+export interface Simple {
+  title: string;
+  url: string;
+  kind?: string;
+  date?: Date;
+}
+interface Props {
+  kind: 'Writeup' | 'Research' | 'Note';
+  crumbs: Crumb[];
+  title: string;
+  description?: string;
+  pubDate: Date;
+  updatedDate?: Date;
+  minutes: number;
+  tags: string[];
+  headings: MarkdownHeading[];
+  cover?: ImageMetadata;
+  coverAlt?: string;
+  references?: { title: string; url: string }[];
+  attachments?: { label: string; href: string }[];
+  prev?: Simple;
+  next?: Simple;
+  related?: Simple[];
+  demo?: boolean;
+  draft?: boolean;
+  ogImage: string;
+  /** Extra chip in the meta row, e.g. research kind or note category */
+  badge?: string;
+}
+const p = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const articleLd = {
+  '@context': 'https://schema.org',
+  '@type': p.kind === 'Research' ? 'ScholarlyArticle' : p.kind === 'Note' ? 'Article' : 'TechArticle',
+  headline: p.title,
+  description: p.description,
+  datePublished: p.pubDate.toISOString(),
+  dateModified: (p.updatedDate ?? p.pubDate).toISOString(),
+  author: { '@type': 'Person', name: identity.displayName },
+  mainEntityOfPage: canonical,
+  image: new URL(p.ogImage, Astro.site).href,
+  keywords: p.tags.join(', '),
+};
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [...p.crumbs, { label: p.title, href: Astro.url.pathname }].map((c, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: c.label,
+    item: new URL(c.href, Astro.site).href,
+  })),
+};
+const hasToc = p.headings.filter((h) => h.depth <= 3).length > 1;
+const hasAside = hasToc || Astro.slots.has('aside');
+---
+
+<BaseLayout
+  title={p.title}
+  description={p.description}
+  ogImage={p.ogImage}
+  ogType="article"
+  published={p.pubDate}
+  modified={p.updatedDate}
+  tags={p.tags}
+  jsonLd={[articleLd, breadcrumbLd]}
+  searchable
+  searchType={p.kind}
+>
+  <div class="readbar" data-readbar aria-hidden="true"></div>
+  <article class="art">
+    <header class="art__head wrap">
+      <nav class="crumbs mono" aria-label="Breadcrumb" data-pagefind-ignore>
+        <ol>
+          {
+            p.crumbs.map((c) => (
+              <li>
+                <a href={c.href}>{c.label}</a>
+              </li>
+            ))
+          }
+          <li aria-current="page"><span>{p.title}</span></li>
+        </ol>
+      </nav>
+
+      <div class="art__titlebox">
+        <p class="eyebrow">
+          <b>{p.kind}</b>
+          {p.badge && <span>· {p.badge}</span>}
+        </p>
+        <h1 class="h1 art__title">{p.title}</h1>
+        {p.description && <p class="lede art__lede">{p.description}</p>}
+      </div>
+
+      <div class="art__metabar" data-pagefind-ignore>
+        <dl class="art__meta mono">
+          <div>
+            <dt>Published</dt>
+            <dd><time datetime={isoDate(p.pubDate)}>{fmtDate(p.pubDate)}</time></dd>
+          </div>
+          {
+            p.updatedDate && (
+              <div>
+                <dt>Updated</dt>
+                <dd>
+                  <time datetime={isoDate(p.updatedDate)}>{fmtDate(p.updatedDate)}</time>
+                </dd>
+              </div>
+            )
+          }
+          <div>
+            <dt>Reading</dt>
+            <dd>{p.minutes} min</dd>
+          </div>
+          <slot name="meta" />
+        </dl>
+      </div>
+
+      {
+        p.tags.length > 0 && (
+          <p class="tags art__tags" data-pagefind-ignore>
+            {p.tags.map((t) => (
+              <a class="tag" href={hrefs.tag(t)}>
+                {t}
+              </a>
+            ))}
+          </p>
+        )
+      }
+    </header>
+
+    {
+      p.cover && (
+        <div class="wrap art__cover">
+          <Image src={p.cover} alt={p.coverAlt ?? ''} widths={[640, 1024, 1440]} sizes="(min-width: 1320px) 1320px, 100vw" loading="eager" fetchpriority="high" />
+        </div>
+      )
+    }
+
+    <div class:list={['wrap', 'art__grid', { 'art__grid--toc': hasAside }]}>
+      <div class="art__body">
+        <DemoNotice demo={p.demo} draft={p.draft} />
+        <slot name="before" />
+        {hasToc && (
+          <div class="art__toc-m">
+            <Toc headings={p.headings} mobile />
+          </div>
+        )}
+        <div class="prose" data-pagefind-weight="1">
+          <slot />
+        </div>
+
+        {
+          p.attachments && p.attachments.length > 0 && (
+            <section class="art__refs" aria-labelledby="att-h">
+              <h2 id="att-h" class="eyebrow">
+                Supporting files
+              </h2>
+              <ul>
+                {p.attachments.map((a) => (
+                  <li>
+                    <a class="link" href={a.href} download>
+                      {a.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+
+        {
+          p.references && p.references.length > 0 && (
+            <section class="art__refs" aria-labelledby="refs-h">
+              <h2 id="refs-h" class="eyebrow">
+                References
+              </h2>
+              <ol>
+                {p.references.map((r) => (
+                  <li>
+                    <a class="link" href={r.url} rel="noopener noreferrer external">
+                      {r.title}
+                    </a>
+                    <span class="art__refurl mono">{new URL(r.url).hostname}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )
+        }
+        <slot name="after" />
+      </div>
+
+      {
+        hasAside && (
+          <aside class="art__aside" data-pagefind-ignore>
+            <div class="art__sticky">
+              <slot name="aside" />
+              <Toc headings={p.headings} />
+            </div>
+          </aside>
+        )
+      }
+    </div>
+
+    <footer class="wrap art__foot" data-pagefind-ignore>
+      {
+        p.related && p.related.length > 0 && (
+          <section aria-labelledby="rel-h" class="art__related">
+            <h2 id="rel-h" class="eyebrow">
+              <b>■</b> Related
+            </h2>
+            <ul>
+              {p.related.map((r) => (
+                <li>
+                  <a href={r.url}>
+                    <span class="mono muted">{r.kind}</span>
+                    <span class="h3">{r.title}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+      {
+        (p.prev || p.next) && (
+          <nav class="pn" aria-label="Previous and next">
+            {p.prev ? (
+              <a href={p.prev.url} class="pn__a" rel="prev">
+                <span class="mono muted">
+                  <ArrowLeft size={14} aria-hidden="true" /> Previous
+                </span>
+                <span class="h3">{p.prev.title}</span>
+              </a>
+            ) : (
+              <span />
+            )}
+            {p.next && (
+              <a href={p.next.url} class="pn__a pn__a--next" rel="next">
+                <span class="mono muted">
+                  Next <ArrowRight size={14} aria-hidden="true" />
+                </span>
+                <span class="h3">{p.next.title}</span>
+              </a>
+            )}
+          </nav>
+        )
+      }
+    </footer>
+  </article>
+</BaseLayout>
+
+<style>
+  .art__head {
+    padding-top: clamp(2rem, 1rem + 4vw, 4.5rem);
+  }
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    padding: 0;
+    font-size: var(--fs-2xs);
+    letter-spacing: 0.06em;
+    color: var(--text-3);
+  }
+  .crumbs li + li::before {
+    content: '/';
+    margin-right: 0.4rem;
+    color: var(--line-strong);
+  }
+  .crumbs a:hover {
+    color: var(--text);
+  }
+  .crumbs li[aria-current] span {
+    color: var(--text-2);
+    display: inline-block;
+    max-width: 36ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
+  }
+  .art__titlebox {
+    margin-top: clamp(2rem, 1rem + 3vw, 3.5rem);
+    max-width: 1040px;
+  }
+  .art__title {
+    margin-top: var(--s-4);
+    max-width: 20ch;
+    font-size: clamp(2.1rem, 1.2rem + 3.6vw, 4.25rem);
+  }
+  .art__lede {
+    margin-top: var(--s-5);
+    max-width: 62ch;
+  }
+  .art__metabar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--s-4) var(--s-6);
+    margin-top: var(--s-7);
+    padding-block: var(--s-4);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .art__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3) var(--s-6);
+  }
+  .art__meta > :global(div) {
+    display: grid;
+    gap: 4px;
+  }
+  .art__meta :global(dt) {
+    font-size: var(--fs-2xs);
+    text-transform: uppercase;
+    letter-spacing: var(--track-caps);
+    color: var(--text-3);
+  }
+  .art__meta :global(dd) {
+    margin: 0;
+    font-size: var(--fs-xs);
+    color: var(--text);
+  }
+  .art__tags {
+    margin-top: var(--s-4);
+  }
+  .art__cover {
+    margin-top: var(--s-7);
+  }
+  .art__cover :global(img) {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: var(--r-2);
+  }
+  .art__grid {
+    display: grid;
+    gap: var(--s-7);
+    margin-top: clamp(2.5rem, 1.5rem + 3vw, 4.5rem);
+  }
+  @media (min-width: 1180px) {
+    .art__grid--toc {
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: clamp(3rem, 6vw, 6.5rem);
+    }
+  }
+  .art__body {
+    display: grid;
+    gap: var(--s-6);
+    min-width: 0;
+    align-content: start;
+  }
+  .art__body > .prose {
+    max-width: var(--measure);
+  }
+  .art__toc-m {
+    max-width: var(--measure);
+  }
+  @media (min-width: 1180px) {
+    .art__toc-m {
+      display: none;
+    }
+  }
+  .art__aside {
+    display: none;
+  }
+  @media (min-width: 1180px) {
+    .art__aside {
+      order: -1;
+    }
+  }
+  @media (min-width: 1180px) {
+    .art__aside {
+      display: block;
+    }
+  }
+  .art__sticky {
+    position: sticky;
+    top: calc(var(--header-h) + 2rem);
+    display: grid;
+    gap: var(--s-6);
+    max-height: calc(100dvh - var(--header-h) - 4rem);
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .art__refs {
+    max-width: var(--measure);
+    padding-top: var(--s-5);
+    border-top: 1px solid var(--line);
+  }
+  .art__refs .eyebrow {
+    margin-bottom: var(--s-4);
+  }
+  .art__refs ol,
+  .art__refs ul {
+    padding-left: 1.4rem;
+    display: grid;
+    gap: 0.6rem;
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+  }
+  .art__refs li::marker {
+    font-family: var(--font-mono);
+    color: var(--text-3);
+  }
+  .art__refurl {
+    margin-left: 0.6rem;
+    font-size: var(--fs-2xs);
+    color: var(--text-3);
+  }
+  .art__foot {
+    display: grid;
+    gap: var(--s-7);
+    margin-top: var(--s-9);
+  }
+  .art__related .eyebrow {
+    margin-bottom: var(--s-4);
+  }
+  .art__related ul {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    border-top: 1px solid var(--line);
+  }
+  @media (min-width: 800px) {
+    .art__related ul {
+      grid-template-columns: repeat(3, 1fr);
+      border-left: 1px solid var(--line);
+    }
+  }
+  .art__related li {
+    border-bottom: 1px solid var(--line);
+  }
+  @media (min-width: 800px) {
+    .art__related li {
+      border-right: 1px solid var(--line);
+    }
+  }
+  .art__related a {
+    display: grid;
+    gap: var(--s-2);
+    height: 100%;
+    padding: var(--s-5);
+    font-size: var(--fs-xs);
+    transition: background var(--t-fast);
+  }
+  .art__related a:hover {
+    background: var(--surface);
+  }
+  .art__related .h3 {
+    font-size: var(--fs-lg);
+  }
+  .pn {
+    display: grid;
+    gap: var(--s-4);
+    border-top: 1px solid var(--line);
+    padding-top: var(--s-5);
+  }
+  @media (min-width: 700px) {
+    .pn {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .pn__a {
+    display: grid;
+    gap: var(--s-2);
+    padding: var(--s-4) 0;
+  }
+  .pn__a .mono {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    text-transform: uppercase;
+    font-size: var(--fs-2xs);
+    letter-spacing: 0.1em;
+  }
+  .pn__a--next {
+    text-align: right;
+    justify-items: end;
+  }
+  .pn__a .h3 {
+    font-size: var(--fs-lg);
+    transition: color var(--t-fast);
+  }
+  .pn__a:hover .h3 {
+    color: var(--accent-strong);
+  }
+</style>

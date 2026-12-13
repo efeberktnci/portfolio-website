@@ -1,0 +1,183 @@
+---
+import { Image } from 'astro:assets';
+import Sigil from './Sigil.astro';
+import { machineLogo } from '../lib/artwork';
+import Difficulty from './Difficulty.astro';
+import { href, label, fmtDate, isoDate, type Machine } from '../lib/content';
+interface Props {
+  machine: Machine;
+  hasWriteup: boolean;
+}
+const { machine, hasWriteup } = Astro.props;
+const d = machine.data;
+---
+
+<li
+  class="mc"
+  data-item
+  data-platform={d.platform}
+  data-os={d.os}
+  data-difficulty={d.difficulty}
+  data-status={d.status}
+  data-tags={d.tags.join(' ')}
+  data-name={d.name.toLowerCase()}
+  data-date={isoDate(d.completed)}
+>
+  <div class="mc__art">
+    {machineLogo(machine.id) ? <span class="mc__logo"><Image src={machineLogo(machine.id)!} alt="" widths={[200, 400]} sizes="200px" loading="lazy" /></span> : d.artwork ? <Image src={d.artwork} alt="" widths={[320, 560]} sizes="(min-width: 1200px) 25vw, (min-width: 700px) 45vw, 90vw" loading="lazy" /> : <Sigil name={d.name} os={d.os} difficulty={d.difficulty} size={280} />}
+    <span class="mc__os mono">{label(d.os)}</span>
+  </div>
+  <div class="mc__body">
+    <h3 class="mc__name">
+      <a href={href.machine(machine.id)} class="mc__link">{d.name}</a>
+      {d.demo && <span class="demo-flag">demo</span>}
+    </h3>
+    <p class="mc__plat mono">{label(d.platform)}</p>
+    <div class="mc__row">
+      <Difficulty level={d.difficulty} />
+      <span class="mono mc__date">
+        {d.completed ? <time datetime={isoDate(d.completed)}>{fmtDate(d.completed)}</time> : label(d.status)}
+      </span>
+    </div>
+    <div class="mc__foot mono">
+      {
+        d.machineState === 'starting-point' ? (
+          <span class:list={['mc__own', { on: d.rootOwned || d.userOwned }]}>solved</span>
+        ) : (
+          <>
+            <span class:list={['mc__own', { on: d.userOwned }]}>user<span class="sr-only">{d.userOwned ? ' owned' : ' not owned'}</span></span>
+            <span class:list={['mc__own', { on: d.rootOwned }]}>
+              {d.os === 'windows' ? 'admin' : 'root'}<span class="sr-only">{d.rootOwned ? ' owned' : ' not owned'}</span>
+            </span>
+          </>
+        )
+      }
+      <span class="mc__wu">{hasWriteup ? 'Writeup →' : d.machineState === 'active' ? 'Active · withheld' : 'Notes only'}</span>
+    </div>
+  </div>
+</li>
+
+<style>
+  .mc {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--line);
+    border-radius: var(--r-2);
+    background: var(--bg-2);
+    overflow: hidden;
+    transition:
+      border-color var(--t-med) var(--ease),
+      transform var(--t-med) var(--ease-out);
+  }
+  .mc:hover {
+    border-color: var(--accent-line);
+    transform: translateY(-2px);
+  }
+  .mc__art {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-bottom: 1px solid var(--line);
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    background: var(--bg);
+  }
+  .mc__art :global(.sigil) {
+    width: 72%;
+    height: auto;
+    transition: transform 900ms var(--ease-out);
+  }
+  .mc__art :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .mc:hover .mc__art :global(.sigil) {
+    transform: scale(1.04) rotate(-1deg);
+  }
+  .mc__os {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    font-size: var(--fs-2xs);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-3);
+  }
+  .mc__body {
+    display: grid;
+    gap: var(--s-2);
+    padding: var(--s-4) var(--s-4) var(--s-3);
+    flex: 1;
+  }
+  .mc__name {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    font-family: var(--font-display);
+    font-size: var(--fs-lg);
+    letter-spacing: -0.015em;
+  }
+  .mc__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .mc__link:focus-visible {
+    outline: none;
+  }
+  .mc:has(.mc__link:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .mc__plat {
+    font-size: var(--fs-2xs);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-3);
+  }
+  .mc__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--s-3);
+    margin-top: var(--s-2);
+  }
+  .mc__date {
+    font-size: var(--fs-2xs);
+    color: var(--text-3);
+  }
+  .mc__foot {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-top: var(--s-3);
+    padding-top: var(--s-3);
+    border-top: 1px solid var(--line-soft);
+    font-size: var(--fs-2xs);
+  }
+  .mc__own {
+    padding: 1px 6px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-1);
+    color: var(--text-3);
+  }
+  .mc__own.on {
+    border-color: rgb(52 211 153 / 0.4);
+    color: var(--ok);
+  }
+  .mc__wu {
+    margin-left: auto;
+    color: var(--text-3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .mc:hover .mc__wu {
+    color: var(--accent-strong);
+  }
+  .mc__logo { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at 50% 50%, rgb(167 139 250 / 0.16), transparent 62%), var(--bg-2); }
+  .mc__art .mc__logo :global(img) { width: auto; height: 70%; aspect-ratio: 1; object-fit: contain; border-radius: 50%; transition: transform 900ms var(--ease-out); }
+  .mc:hover .mc__logo :global(img) { transform: scale(1.05); }
+</style>

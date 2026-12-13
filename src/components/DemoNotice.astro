@@ -1,0 +1,43 @@
+---
+interface Props {
+  demo?: boolean;
+  draft?: boolean;
+}
+const { demo, draft } = Astro.props;
+---
+
+{
+  (demo || draft) && (
+    <div class="notice" role="note">
+      {demo && (
+        <p>
+          <span class="demo-flag">demo</span> Demonstration entry used to verify layouts. It is not a real completion, project or finding,
+          and is excluded from production builds.
+        </p>
+      )}
+      {draft && (
+        <p>
+          <span class="demo-flag draft-flag">draft</span> Draft — visible only in local development. Never built or indexed.
+        </p>
+      )}
+    </div>
+  )
+}
+
+<style>
+  .notice {
+    display: grid;
+    gap: var(--s-2);
+    padding: 0.8rem 1rem;
+    border: 1px dashed rgb(245 180 84 / 0.4);
+    border-radius: var(--r-2);
+    background: rgb(245 180 84 / 0.04);
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+  }
+  .notice p {
+    display: flex;
+    gap: 0.75rem;
+    align-items: baseline;
+  }
+</style>

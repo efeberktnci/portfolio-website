@@ -1,0 +1,219 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import { getCollection } from 'astro:content';
+import { getProjects, getResearch, getCerts, isVisible, href, label, isoDate } from '../../lib/content';
+
+/** Timeline entries are derived from published content plus manual milestones. */
+type Item = { date: Date; kind: string; title: string; description?: string; url?: string; demo?: boolean };
+
+const [manual, projects, research, certs] = await Promise.all([
+  getCollection('journey', ({ data }) => isVisible(data)),
+  getProjects(),
+  getResearch(),
+  getCerts(),
+]);
+
+const items: Item[] = [
+  ...manual.map((j) => ({ date: j.data.date, kind: j.data.kind, title: j.data.title, description: j.data.description, url: j.data.url, demo: j.data.demo })),
+  ...projects.map((p) => ({ date: p.data.pubDate, kind: 'project', title: `Started ${p.data.title}`, description: p.data.description, url: href.project(p.id), demo: p.data.demo })),
+  ...research.map((r) => ({ date: r.data.pubDate, kind: 'research', title: `Published: ${r.data.title}`, url: href.research(r.id), demo: r.data.demo })),
+  ...certs
+    .filter((c) => c.data.status === 'earned' && c.data.date)
+    .map((c) => ({ date: c.data.date!, kind: 'certification', title: `Earned ${c.data.name}`, description: c.data.issuer, url: c.data.credentialUrl, demo: c.data.demo })),
+].sort((a, b) => b.date.valueOf() - a.date.valueOf());
+
+const years = new Map<number, Item[]>();
+for (const it of items) {
+  const y = it.date.getUTCFullYear();
+  if (!years.has(y)) years.set(y, []);
+  years.get(y)!.push(it);
+}
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+---
+
+<BaseLayout title="Journey" description="A chronological record of real milestones — machines, projects, research, courses and certifications.">
+  <PageHead
+    index="07"
+    label="Chronology"
+    title="Journey"
+    lede="A ledger of real progress. Most entries are generated from the archive itself — when a machine, project or paper is published, it appears here."
+  >
+    <Fragment slot="aside">
+      <p class="mono muted">{items.length} entries · {years.size} {years.size === 1 ? 'year' : 'years'}</p>
+    </Fragment>
+  </PageHead>
+
+  <div class="wrap section">
+    {
+      items.length === 0 ? (
+        <div class="empty">
+          <p class="empty__title">The journey starts with the first entry.</p>
+          <p>
+            Publish a machine or project, or add a milestone in <code>src/content/journey/</code>.
+          </p>
+        </div>
+      ) : (
+        [...years.entries()].map(([year, list]) => {
+          const perMonth = MONTHS.map((_, m) => list.filter((it) => it.date.getUTCMonth() === m).length);
+          return (
+            <section class="jy" aria-labelledby={`y-${year}`}>
+              <header class="jy__head">
+                <h2 id={`y-${year}`} class="display jy__year tabular">
+                  {year}
+                </h2>
+                <div class="jy__months" aria-label={`${list.length} entries in ${year}`}>
+                  {perMonth.map((n, m) => (
+                    <div class="jy__m" title={`${MONTHS[m]}: ${n}`}>
+                      <span class="jy__dots" aria-hidden="true">
+                        {Array.from({ length: Math.min(n, 6) }, () => (
+                          <i />
+                        ))}
+                      </span>
+                      <span class="mono">{MONTHS[m].slice(0, 1)}</span>
+                    </div>
+                  ))}
+                </div>
+              </header>
+              <ol class="jy__list">
+                {list.map((it) => (
+                  <li class="jy__item" data-reveal>
+                    <time class="mono jy__date" datetime={isoDate(it.date)}>
+                      {MONTHS[it.date.getUTCMonth()]} {String(it.date.getUTCDate()).padStart(2, '0')}
+                    </time>
+                    <span class:list={['jy__kind', 'mono', `k-${it.kind}`]}>{label(it.kind)}</span>
+                    <div class="jy__body">
+                      <p class="jy__title">
+                        {it.url ? (
+                          <a href={it.url} class="link">
+                            {it.title}
+                          </a>
+                        ) : (
+                          it.title
+                        )}
+                        {it.demo && <span class="demo-flag">demo</span>}
+                      </p>
+                      {it.description && <p class="jy__desc">{it.description}</p>}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          );
+        })
+      )
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .jy + .jy {
+    margin-top: var(--s-9);
+  }
+  .jy__head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: var(--s-5);
+    padding-bottom: var(--s-5);
+    border-bottom: 1px solid var(--line);
+  }
+  .jy__year {
+    color: var(--text);
+    line-height: 0.85;
+  }
+  .jy__months {
+    display: grid;
+    grid-template-columns: repeat(12, 20px);
+    gap: 6px;
+  }
+  .jy__m {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    font-size: 10px;
+    color: var(--text-3);
+  }
+  .jy__dots {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 3px;
+    height: 48px;
+    justify-content: flex-start;
+  }
+  .jy__dots i {
+    width: 6px;
+    height: 6px;
+    background: var(--accent);
+    border-radius: 1px;
+  }
+  .jy__list {
+    list-style: none;
+    padding: 0;
+  }
+  .jy__item {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr;
+    gap: var(--s-2) var(--s-4);
+    padding: var(--s-5) 0;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  @media (min-width: 760px) {
+    .jy__item {
+      grid-template-columns: 6rem 9rem minmax(0, 1fr);
+      gap: var(--s-5);
+      align-items: baseline;
+    }
+  }
+  .jy__date {
+    color: var(--text-3);
+    font-size: var(--fs-xs);
+  }
+  .jy__kind {
+    font-size: var(--fs-2xs);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-2);
+  }
+  .jy__kind::before {
+    content: '';
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 0.55em;
+    border: 1px solid currentColor;
+    vertical-align: 0;
+  }
+  .k-machine::before {
+    border-color: var(--ok);
+  }
+  .k-project::before {
+    border-color: var(--accent);
+  }
+  .k-research::before {
+    border-color: var(--info);
+  }
+  .k-certification::before {
+    background: var(--warn);
+    border-color: var(--warn);
+  }
+  @media (max-width: 759px) {
+    .jy__body {
+      grid-column: 1 / -1;
+    }
+  }
+  .jy__title {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    font-size: var(--fs-md);
+    color: var(--text);
+  }
+  .jy__desc {
+    margin-top: 0.3rem;
+    font-size: var(--fs-sm);
+    color: var(--text-3);
+  }
+</style>

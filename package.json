@@ -1,0 +1,61 @@
+{
+  "name": "security-portfolio",
+  "type": "module",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && pagefind --site dist",
+    "build:demo": "node scripts/with-env.mjs SHOW_DEMO=true -- npm run build",
+    "preview": "npm run build && astro preview",
+    "preview:demo": "npm run build:demo && astro preview",
+    "check": "astro check && node scripts/validate-content.mjs && node scripts/scan-secrets.mjs",
+    "validate": "node scripts/validate-content.mjs",
+    "scan:secrets": "node scripts/scan-secrets.mjs",
+    "links": "node scripts/check-links.mjs",
+    "audit": "npm audit --omit=dev --audit-level=high",
+    "test": "playwright test",
+    "test:full": "npm run build:demo && node scripts/check-links.mjs && playwright test",
+    "new:machine": "node scripts/new.mjs machine",
+    "new:writeup": "node scripts/new.mjs writeup",
+    "new:project": "node scripts/new.mjs project",
+    "new:note": "node scripts/new.mjs note",
+    "new:research": "node scripts/new.mjs research",
+    "new:media": "node scripts/new.mjs media",
+    "new:journey": "node scripts/new.mjs journey",
+    "new:cert": "node scripts/new.mjs certification",
+    "social": "node scripts/social-post.mjs",
+    "publish": "node scripts/publish.mjs",
+    "icons": "node scripts/gen-icons.mjs",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.3.10",
+    "@astrojs/mdx": "^8.1.6",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource-variable/inter": "^5.3.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/space-grotesk": "^5.3.1",
+    "@fontsource/inter": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/space-grotesk": "^5.3.1",
+    "@lucide/astro": "^1.89.0",
+    "@resvg/resvg-js": "^2.6.2",
+    "astro": "^7.4.14",
+    "mermaid": "^12.4.1",
+    "satori": "^0.64.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@playwright/test": "^1.65.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "pagefind": "^1.6.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3"
+  },
+  "private": true,
+  "description": "Personal cybersecurity research platform (Astro, static, Cloudflare Pages)"
+}

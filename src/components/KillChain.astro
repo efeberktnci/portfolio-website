@@ -1,0 +1,190 @@
+---
+/**
+ * Hero figure: "Fig. 01 — Kill chain". Thousands of particles assemble the
+ * alias, then — click by click — the stages of an intrusion: RECON and
+ * EXPLOIT in violet (attacker), DETECT and DEFEND in mint (defender), ending
+ * on the site's viewfinder mark. The pointer scatters particles like sand.
+ *
+ * Canvas + one external script (CSP: script-src 'self'). The canvas is
+ * decorative (aria-hidden); the stage buttons are real buttons and work
+ * from the keyboard. Reduced motion: no autoplay and no fly-in — particles
+ * start in place and only move when the visitor moves or clicks.
+ */
+import { identity } from '../site.config';
+
+const STAGES = [
+  { word: `${identity.alias}.`, label: identity.alias, side: 'both' },
+  { word: 'RECON', label: 'Recon', side: 'attack' },
+  { word: 'EXPLOIT', label: 'Exploit', side: 'attack' },
+  { word: 'DETECT', label: 'Detect', side: 'defense' },
+  { word: 'DEFEND', label: 'Defend', side: 'defense' },
+  { word: '', label: 'Mark', side: 'both' },
+] as const;
+---
+
+<figure class="kc" data-kc data-stages={JSON.stringify(STAGES)} aria-labelledby="kc-cap">
+  <div class="kc__stage">
+    <canvas class="kc__canvas" aria-hidden="true"></canvas>
+    <p class="kc__now mono" aria-hidden="true">
+      <span class="kc__no" data-kc-no>00</span>
+      <span data-kc-word>{identity.alias}</span>
+      <span class="kc__side" data-kc-side></span>
+    </p>
+    <span class="kc__hint mono" aria-hidden="true">Click to advance the kill chain</span>
+  </div>
+  <figcaption id="kc-cap" class="kc__cap">
+    <span class="kc__fig">Fig. 01 · Kill chain</span>
+    <span class="kc__steps" role="group" aria-label="Kill chain stage">
+      {
+        STAGES.map((s, i) => (
+          <button type="button" class:list={['kc__step', `is-${s.side}`]} data-kc-step={i} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={s.label}>
+            <span />
+          </button>
+        ))
+      }
+    </span>
+  </figcaption>
+  <p class="sr-only">Decorative animation: particles spell the stages of an intrusion — recon and exploit on the attacker side, detect and defend on the defender side.</p>
+</figure>
+
+<script>
+  import { initKillChain } from '../scripts/kill-chain';
+  initKillChain();
+</script>
+
+<style>
+  .kc {
+    position: relative;
+    width: 100%;
+    max-width: 620px;
+    margin-inline: auto;
+  }
+  .kc__stage {
+    position: relative;
+    aspect-ratio: 5 / 4;
+    border: 1px solid var(--line-soft);
+    background: var(--bg);
+    overflow: hidden;
+    touch-action: pan-y;
+    cursor: pointer;
+  }
+  .kc__stage::before,
+  .kc__stage::after {
+    content: '';
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .kc__stage::before {
+    top: 8px;
+    left: 8px;
+    border-top: 1px solid var(--text-3);
+    border-left: 1px solid var(--text-3);
+  }
+  .kc__stage::after {
+    bottom: 8px;
+    right: 8px;
+    border-bottom: 1px solid var(--text-3);
+    border-right: 1px solid var(--text-3);
+  }
+  .kc__canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .kc__now {
+    position: absolute;
+    top: 22px;
+    left: 30px;
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    margin: 0;
+    font-size: var(--fs-2xs);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-2);
+    pointer-events: none;
+  }
+  .kc__no {
+    color: var(--accent);
+  }
+  .kc__side {
+    color: var(--text-3);
+  }
+  .kc[data-side='defense'] .kc__no {
+    color: var(--ok);
+  }
+  .kc__hint {
+    position: absolute;
+    left: 50%;
+    bottom: 16px;
+    translate: -50% 0;
+    padding: 0.35rem 0.7rem;
+    background: rgb(8 8 11 / 0.8);
+    border: 1px solid var(--line);
+    font-size: var(--fs-2xs);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-2);
+    white-space: nowrap;
+    pointer-events: none;
+    transition: opacity var(--t-med);
+  }
+  .kc[data-touched] .kc__hint {
+    opacity: 0;
+  }
+  .kc__cap {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.9rem;
+    font-family: var(--font-mono);
+    font-size: var(--fs-2xs);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+  .kc__fig {
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .kc__steps {
+    display: inline-flex;
+    gap: 4px;
+  }
+  .kc__step {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  .kc__step span {
+    width: 14px;
+    height: 3px;
+    background: var(--line-strong);
+    transition:
+      background var(--t-fast),
+      width var(--t-med) var(--ease-out);
+  }
+  .kc__step:hover span {
+    background: var(--text-3);
+  }
+  .kc__step[aria-pressed='true'] span {
+    width: 22px;
+    background: var(--text);
+  }
+  .kc__step.is-attack[aria-pressed='true'] span {
+    background: var(--accent);
+  }
+  .kc__step.is-defense[aria-pressed='true'] span {
+    background: var(--ok);
+  }
+</style>

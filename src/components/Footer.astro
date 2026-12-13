@@ -1,0 +1,238 @@
+---
+import SocialIcon from './SocialIcon.astro';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import { nav, identity, links, features } from '../site.config';
+import { socials } from '../lib/socials';
+
+const year = new Date().getFullYear();
+const social = socials();
+---
+
+<footer class="ftr">
+  <div class="wrap">
+    <div class="ftr__cta">
+      <p class="eyebrow"><b>■</b> Contact</p>
+      <p class="ftr__line h2">
+        {
+          links.email ? (
+            <a class="ftr__mail" href={`mailto:${links.email}`}>
+              {links.email}
+              <ArrowUpRight size={28} aria-hidden="true" />
+            </a>
+          ) : (
+            <span>Find me through the links below.</span>
+          )
+        }
+      </p>
+    </div>
+
+    <div class="ftr__grid">
+      <nav aria-label="Footer">
+        <p class="ftr__h">Index</p>
+        <ul>
+          {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+          <li><a href="/journey/">Journey</a></li>
+          <li><a href="/tags/">Tags</a></li>
+        </ul>
+      </nav>
+      <div>
+        <p class="ftr__h">Elsewhere</p>
+        {
+          social.length ? (
+            <ul>
+              {social.map((s) => (
+                <li>
+                  <a href={s.href} rel="noopener noreferrer me">
+                    <SocialIcon name={s.key} size={15} /> {s.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="muted ftr__small">Profiles appear here once added in <code>site.config.ts</code>.</p>
+          )
+        }
+      </div>
+      <div>
+        <p class="ftr__h">Subscribe</p>
+        <ul>
+          {
+            features.rss && (
+              <li>
+                <a href="/rss.xml">
+                  <SocialIcon name="rss" size={15} /> RSS feed
+                </a>
+              </li>
+            )
+          }
+          {
+            links.cv && (
+              <li>
+                <a href={links.cv}>
+                  <SocialIcon name="cv" size={15} /> CV English
+                </a>
+              </li>
+            )
+          }
+          {
+            links.cvTr && (
+              <li>
+                <a href={links.cvTr} hreflang="tr">
+                  <SocialIcon name="cv" size={15} /> CV Turkish
+                </a>
+              </li>
+            )
+          }
+        </ul>
+      </div>
+      <div class="ftr__colophon">
+        <p class="ftr__h">Colophon</p>
+        <p class="ftr__small">
+          Static site built with Astro, set in Space Grotesk, Inter &amp; JetBrains Mono. No cookies, no trackers. Every lab
+          documented here was performed in an authorized environment.
+        </p>
+      </div>
+    </div>
+
+    <div class="ftr__base">
+      <span>© {year} {identity.displayName}</span>
+      <span class="ftr__sig" aria-hidden="true">{identity.alias}.</span>
+      <a href="#top" class="arrow-link">Back to top</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .ftr {
+    margin-top: var(--section);
+    border-top: 1px solid var(--line);
+    padding-top: var(--s-8);
+    background: linear-gradient(to bottom, var(--bg), var(--bg-2));
+  }
+  .ftr__cta {
+    display: grid;
+    gap: var(--s-4);
+    padding-bottom: var(--s-8);
+  }
+  .ftr__line {
+    color: var(--text-2);
+    max-width: 22ch;
+  }
+  .ftr__mail {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    color: var(--text);
+    overflow-wrap: anywhere;
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+    transition: text-decoration-color var(--t-fast);
+  }
+  .ftr__mail:hover {
+    text-decoration-color: var(--accent);
+  }
+  .ftr__grid {
+    display: grid;
+    gap: var(--s-6) var(--s-5);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-block: var(--s-6);
+    border-top: 1px solid var(--line-soft);
+  }
+  @media (min-width: 860px) {
+    .ftr__grid {
+      grid-template-columns: 1fr 1fr 1fr 1.6fr;
+    }
+  }
+  .ftr__colophon {
+    grid-column: 1 / -1;
+  }
+  @media (min-width: 860px) {
+    .ftr__colophon {
+      grid-column: auto;
+    }
+  }
+  .ftr__h {
+    font-family: var(--font-mono);
+    font-size: var(--fs-2xs);
+    text-transform: uppercase;
+    letter-spacing: var(--track-caps);
+    color: var(--text-3);
+    margin-bottom: var(--s-4);
+  }
+  .ftr ul {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.15rem;
+  }
+  .ftr ul a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55em;
+    min-height: 32px;
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+    transition: color var(--t-fast);
+  }
+  .ftr ul a:hover {
+    color: var(--text);
+  }
+  .ftr__small {
+    font-size: var(--fs-sm);
+    color: var(--text-3);
+    line-height: 1.6;
+    max-width: 44ch;
+  }
+  .ftr__small code {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    color: var(--text-2);
+  }
+  .ftr__base {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: var(--s-4);
+    padding-block: var(--s-6) var(--s-5);
+    border-top: 1px solid var(--line-soft);
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--text-3);
+    overflow: hidden;
+  }
+  .ftr__sig {
+    position: absolute;
+    left: 50%;
+    bottom: -0.32em;
+    transform: translateX(-50%);
+    font-family: var(--font-display);
+    font-size: clamp(4rem, 16vw, 15rem);
+    font-weight: 600;
+    letter-spacing: -0.05em;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--line);
+    pointer-events: none;
+    user-select: none;
+    white-space: nowrap;
+  }
+  .ftr__base > :not(.ftr__sig) {
+    position: relative;
+  }
+  @media (max-width: 640px) {
+    .ftr__sig {
+      display: none;
+    }
+  }
+  .ftr__base {
+    min-height: 120px;
+  }
+  @media (min-width: 641px) {
+    .ftr__base {
+      min-height: clamp(140px, 12vw, 220px);
+    }
+  }
+</style>

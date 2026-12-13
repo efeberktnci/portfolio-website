@@ -1,0 +1,211 @@
+---
+/**
+ * Media entry with click-to-load video. Nothing third-party is requested
+ * until the visitor presses play; YouTube embeds use youtube-nocookie.com.
+ */
+import { Image } from 'astro:assets';
+import Sigil from './Sigil.astro';
+import SocialIcon from './SocialIcon.astro';
+import Play from '@lucide/astro/icons/play';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import { href, label, fmtDate, isoDate, type Media } from '../lib/content';
+interface Props {
+  item: Media;
+  machineName?: string;
+  writeupTitle?: string;
+}
+const { item, machineName, writeupTitle } = Astro.props;
+const d = item.data;
+const portrait = d.orientation === 'portrait';
+const externals = [
+  d.links.youtube && { key: 'YouTube', url: d.links.youtube },
+  d.links.instagram && { key: 'Instagram', url: d.links.instagram },
+  d.links.linkedin && { key: 'LinkedIn', url: d.links.linkedin },
+].filter(Boolean) as { key: string; url: string }[];
+---
+
+<li class:list={['md', { 'md--portrait': portrait }]} id={item.id} data-kind={d.kind}>
+  <div class="md__frame" data-video={d.youtubeId}>
+    <div class="md__poster">
+      {
+        d.thumbnail ? (
+          <Image src={d.thumbnail} alt={d.thumbnailAlt ?? ''} widths={portrait ? [270, 540] : [480, 960]} sizes={portrait ? '270px' : '(min-width: 900px) 45vw, 100vw'} loading="lazy" />
+        ) : (
+          <div class="md__gen" aria-hidden="true">
+            <Sigil name={d.title} os="other" size={300} />
+            <span class="md__gen-k mono">{label(d.kind)}</span>
+          </div>
+        )
+      }
+      {
+        d.youtubeId ? (
+          <button type="button" class="md__play" data-play aria-label={`Play video: ${d.title} (loads YouTube)`}>
+            <Play size={20} aria-hidden="true" />
+          </button>
+        ) : null
+      }
+      {d.duration && <span class="md__dur mono">{d.duration}</span>}
+    </div>
+  </div>
+  <div class="md__body">
+    <p class="eyebrow">
+      <b>{label(d.kind)}</b> · <time datetime={isoDate(d.pubDate)}>{fmtDate(d.pubDate)}</time>
+      {d.demo && <span class="demo-flag">demo</span>}
+    </p>
+    <h3 class="md__title">{d.title}</h3>
+    <p class="md__desc">{d.description}</p>
+    <ul class="md__links mono">
+      {
+        d.machine && machineName && (
+          <li>
+            <a href={href.machine(d.machine.id)}>Machine · {machineName}</a>
+          </li>
+        )
+      }
+      {
+        d.writeup && writeupTitle && (
+          <li>
+            <a href={href.writeup(d.writeup.id)}>Writeup</a>
+          </li>
+        )
+      }
+      {
+        externals.map((x) => (
+          <li>
+            <a href={x.url} rel="noopener noreferrer">
+              {x.key === 'Instagram' ? <SocialIcon name="instagram" size={12} /> : x.key === 'LinkedIn' ? <SocialIcon name="linkedin" size={12} /> : null}
+              {x.key} <ArrowUpRight size={12} aria-hidden="true" />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</li>
+
+<style>
+  .md {
+    display: grid;
+    gap: var(--s-4);
+    align-content: start;
+  }
+  .md__frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border: 1px solid var(--line);
+    border-radius: var(--r-2);
+    overflow: hidden;
+    background: var(--bg-2);
+  }
+  .md--portrait .md__frame {
+    aspect-ratio: 9 / 16;
+  }
+  .md__poster,
+  .md__frame :global(iframe) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .md__poster :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .md__gen {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(circle at 70% 30%, rgb(167 139 250 / 0.1), transparent 60%),
+      var(--bg-2);
+  }
+  .md__gen :global(.sigil) {
+    width: min(60%, 220px);
+    opacity: 0.8;
+  }
+  .md__gen :global(.sigil__bg) {
+    fill: transparent;
+    stroke: transparent;
+  }
+  .md__gen-k {
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    font-size: var(--fs-2xs);
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--text-3);
+  }
+  .md__play {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    margin: -32px 0 0 -32px;
+    border: 1px solid rgb(255 255 255 / 0.2);
+    border-radius: 50%;
+    background: rgb(8 8 11 / 0.6);
+    backdrop-filter: blur(6px);
+    color: var(--text);
+    transition:
+      transform var(--t-med) var(--ease-out),
+      background var(--t-fast);
+  }
+  .md__play:hover {
+    transform: scale(1.08);
+    background: var(--accent-deep);
+  }
+  .md__dur {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    padding: 2px 7px;
+    border-radius: var(--r-1);
+    background: rgb(8 8 11 / 0.75);
+    font-size: var(--fs-2xs);
+    color: var(--text);
+  }
+  .md__body {
+    display: grid;
+    gap: var(--s-2);
+  }
+  .md__title {
+    font-family: var(--font-display);
+    font-size: var(--fs-lg);
+    line-height: 1.25;
+  }
+  .md__desc {
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+    line-height: 1.6;
+  }
+  .md__links {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    margin-top: var(--s-2);
+    font-size: var(--fs-2xs);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .md__links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 28px;
+    color: var(--text-2);
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .md__links a:hover {
+    color: var(--text);
+    border-color: var(--accent);
+  }
+</style>

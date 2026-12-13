@@ -1,0 +1,295 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import MachineCard from '../../components/MachineCard.astro';
+import MachineTable from '../../components/MachineTable.astro';
+import { getMachines, getWriteups, label } from '../../lib/content';
+import { PLATFORMS, OSES, DIFFICULTIES } from '../../content.config';
+
+const [machines, writeups] = await Promise.all([getMachines(), getWriteups()]);
+const writeupFor = Object.fromEntries(writeups.filter((w) => w.data.machine).map((w) => [w.data.machine!.id, w.id]));
+
+const count = (key: 'platform' | 'os' | 'difficulty' | 'status', v: string) => machines.filter((m) => m.data[key] === v).length;
+const tags = [...new Set(machines.flatMap((m) => m.data.tags))].sort();
+const rooted = machines.filter((m) => m.data.rootOwned).length;
+
+// Difficulty distribution for the header graphic
+const dist = DIFFICULTIES.map((d) => ({ d, n: count('difficulty', d) }));
+const maxN = Math.max(1, ...dist.map((x) => x.n));
+
+const filters = [
+  { key: 'platform', label: 'Platform', options: PLATFORMS },
+  { key: 'os', label: 'OS', options: OSES },
+  { key: 'difficulty', label: 'Difficulty', options: DIFFICULTIES },
+  { key: 'status', label: 'Status', options: ['completed', 'in-progress', 'abandoned'] },
+] as const;
+---
+
+<BaseLayout
+  title="Machines"
+  description="Archive of completed lab machines — platform, operating system, difficulty, techniques and writeups. Filterable and searchable."
+>
+  <PageHead
+    index="01"
+    label="Archive"
+    title="Machines"
+    lede="Every box I have worked through, in one place: what it ran, how hard it was, what it taught me — and a writeup wherever disclosure rules allow."
+  >
+    <Fragment slot="aside">
+      <p class="mono muted">{machines.length} logged · {rooted} fully owned</p>
+      <div class="dist" aria-label="Machines by difficulty">
+        {
+          dist.map(({ d, n }) => (
+            <div class:list={['dist__col', `dist__col--${d}`]}>
+              <span class="dist__bar" style={`--h:${(n / maxN) * 100}%`} />
+              <span class="dist__n mono tabular">{n}</span>
+              <span class="dist__l mono">{label(d)}</span>
+            </div>
+          ))
+        }
+      </div>
+    </Fragment>
+  </PageHead>
+
+  <div class="wrap section mx">
+    {
+      machines.length ? (
+        <>
+          <form class="mx__tools" role="search" aria-label="Filter machines" data-mx-form>
+            <div class="mx__search">
+              <label for="mx-q" class="sr-only">
+                Search machines
+              </label>
+              <input id="mx-q" name="q" type="search" placeholder="Search by name or tag…" autocomplete="off" />
+            </div>
+            {filters.map((f) => (
+              <div class="mx__field">
+                <label for={`mx-${f.key}`}>{f.label}</label>
+                <select id={`mx-${f.key}`} name={f.key}>
+                  <option value="">All</option>
+                  {f.options.map((o) => (
+                    <option value={o} disabled={count(f.key, o) === 0}>
+                      {label(o)} ({count(f.key, o)})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ))}
+            <div class="mx__field">
+              <label for="mx-tag">Technique tag</label>
+              <select id="mx-tag" name="tag">
+                <option value="">All</option>
+                {tags.map((t) => (
+                  <option value={t}>{t}</option>
+                ))}
+              </select>
+            </div>
+            <div class="mx__field">
+              <label for="mx-sort">Sort</label>
+              <select id="mx-sort" name="sort">
+                <option value="date-desc">Newest first</option>
+                <option value="date-asc">Oldest first</option>
+                <option value="name">Name A–Z</option>
+                <option value="difficulty">Difficulty</option>
+              </select>
+            </div>
+            <div class="mx__bar">
+              <p class="mono mx__count" role="status" aria-live="polite" data-mx-count>
+                {machines.length} machines
+              </p>
+              <button type="reset" class="btn btn--sm" data-mx-reset>
+                Reset
+              </button>
+              <div class="mx__view" role="group" aria-label="View">
+                <button type="button" class="btn btn--sm" data-view="grid" aria-pressed="true">
+                  Grid
+                </button>
+                <button type="button" class="btn btn--sm" data-view="list" aria-pressed="false">
+                  List
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <ul class="mx__grid" data-mx-view="grid" aria-label="Machines">
+            {machines.map((m) => (
+              <MachineCard machine={m} hasWriteup={!!writeupFor[m.id]} />
+            ))}
+          </ul>
+          <div data-mx-view="list" hidden>
+            <MachineTable machines={machines} writeupFor={writeupFor} filterable />
+          </div>
+          <div class="empty" data-mx-empty hidden>
+            <p class="empty__title">No machines match these filters.</p>
+            <p>Try removing a filter or clearing the search.</p>
+          </div>
+        </>
+      ) : (
+        <div class="empty">
+          <p class="empty__title">The archive is empty.</p>
+          <p>
+            Log your first machine with <code>npm run new:machine</code>.
+          </p>
+        </div>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .dist {
+    display: flex;
+    gap: var(--s-4);
+    align-items: flex-end;
+    height: 104px;
+  }
+  .dist__col {
+    --c: var(--d-easy);
+    display: grid;
+    grid-template-rows: 1fr auto auto;
+    justify-items: center;
+    gap: 4px;
+    height: 100%;
+    width: 52px;
+  }
+  .dist__col--medium {
+    --c: var(--d-medium);
+  }
+  .dist__col--hard {
+    --c: var(--d-hard);
+  }
+  .dist__col--insane {
+    --c: var(--d-insane);
+  }
+  .dist__bar {
+    align-self: end;
+    width: 6px;
+    height: max(2px, var(--h));
+    background: var(--c);
+    opacity: 0.85;
+  }
+  .dist__n {
+    font-size: var(--fs-xs);
+    color: var(--text);
+  }
+  .dist__l {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-3);
+  }
+
+  .no-js .mx__tools {
+    display: none;
+  }
+  .mx__tools {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-3);
+    padding-bottom: var(--s-5);
+    margin-bottom: var(--s-6);
+    border-bottom: 1px solid var(--line);
+  }
+  @media (min-width: 760px) {
+    .mx__tools {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1200px) {
+    .mx__tools {
+      grid-template-columns: minmax(0, 1.6fr) repeat(6, minmax(0, 1fr));
+      align-items: end;
+    }
+  }
+  .mx__search {
+    grid-column: 1 / -1;
+    align-self: end;
+  }
+  @media (min-width: 1200px) {
+    .mx__search {
+      grid-column: auto;
+    }
+  }
+  .mx__field {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+  }
+  .mx__field label {
+    font-family: var(--font-mono);
+    font-size: var(--fs-2xs);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-3);
+  }
+  .mx__tools input,
+  .mx__tools select {
+    width: 100%;
+    height: 42px;
+    padding: 0 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: var(--r-2);
+    background: var(--bg-2);
+    font-size: var(--fs-sm);
+    color: var(--text);
+  }
+  .mx__tools select {
+    appearance: none;
+    padding-right: 1.8rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2385858f' fill='none' stroke-width='1.4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    text-overflow: ellipsis;
+  }
+  .mx__tools select option {
+    background: var(--surface);
+  }
+  .mx__tools :is(input, select):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .mx__tools :is(input, select):hover {
+    border-color: var(--line-strong);
+  }
+  .mx__bar {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    padding-top: var(--s-3);
+  }
+  .mx__count {
+    margin-right: auto;
+    color: var(--text-2);
+  }
+  .mx__view {
+    display: inline-flex;
+  }
+  .mx__view .btn {
+    border-radius: 0;
+  }
+  .mx__view .btn:first-child {
+    border-radius: var(--r-2) 0 0 var(--r-2);
+  }
+  .mx__view .btn:last-child {
+    border-radius: 0 var(--r-2) var(--r-2) 0;
+    border-left: 0;
+  }
+  .mx__view .btn[aria-pressed='true'] {
+    background: var(--surface-3);
+    color: var(--text);
+    border-color: var(--line-strong);
+  }
+  .mx__grid {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+    gap: var(--s-4);
+  }
+</style>
+
+<script>
+  import { initMachineFilters } from '../../scripts/machine-filters';
+  initMachineFilters();
+</script>

@@ -1,0 +1,583 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import KillChain from '../components/KillChain.astro';
+import SectionHead from '../components/SectionHead.astro';
+import MachineTable from '../components/MachineTable.astro';
+import EntryList, { type Entry } from '../components/EntryList.astro';
+import Sigil from '../components/Sigil.astro';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import SocialIcon from '../components/SocialIcon.astro';
+import { identity, links, currentFocus } from '../site.config';
+import {
+  getMachines,
+  getWriteups,
+  getProjects,
+  getResearch,
+  getNotes,
+  getStats,
+  href,
+  writeupUrl,
+  label,
+  readingTime,
+  fmtDate,
+  isoDate,
+} from '../lib/content';
+
+const [machines, writeups, projects, research, notes, stats] = await Promise.all([
+  getMachines(),
+  getWriteups(),
+  getProjects(),
+  getResearch(),
+  getNotes(),
+  getStats(),
+]);
+
+const writeupFor = Object.fromEntries(writeups.filter((w) => w.data.machine).map((w) => [w.data.machine!.id, w.id]));
+
+// Selected work: featured projects first, then featured research & writeups.
+type Feature = { kind: string; title: string; description: string; url: string; date: Date; cover?: any; coverAlt?: string; meta: string[]; demo: boolean };
+const features: Feature[] = [
+  ...projects
+    .filter((p) => p.data.featured)
+    .map((p) => ({
+      kind: label(p.data.category),
+      title: p.data.title,
+      description: p.data.description,
+      url: href.project(p.id),
+      date: p.data.pubDate,
+      cover: p.data.cover,
+      coverAlt: p.data.coverAlt,
+      meta: p.data.stack.slice(0, 3),
+      demo: p.data.demo,
+    })),
+  ...research
+    .filter((r) => r.data.featured)
+    .map((r) => ({
+      kind: label(r.data.kind),
+      title: r.data.title,
+      description: r.data.description,
+      url: href.research(r.id),
+      date: r.data.pubDate,
+      cover: r.data.cover,
+      coverAlt: r.data.coverAlt,
+      meta: [`${readingTime(r.body)} min read`],
+      demo: r.data.demo,
+    })),
+  ...writeups
+    .filter((w) => w.data.featured)
+    .map((w) => ({
+      kind: 'Writeup',
+      title: w.data.title,
+      description: w.data.description,
+      url: writeupUrl(w),
+      date: w.data.pubDate,
+      cover: w.data.cover,
+      coverAlt: w.data.coverAlt,
+      meta: [`${readingTime(w.body)} min read`],
+      demo: w.data.demo,
+    })),
+].slice(0, 4);
+const [lead, ...rest] = features;
+
+const publications: Entry[] = [
+  ...writeups.map((w) => ({ kind: 'Writeup', title: w.data.title, url: writeupUrl(w), date: w.data.pubDate, description: w.data.description, meta: `${readingTime(w.body)} min`, demo: w.data.demo, draft: w.data.draft })),
+  ...research.map((r) => ({ kind: 'Research', title: r.data.title, url: href.research(r.id), date: r.data.pubDate, description: r.data.description, meta: `${readingTime(r.body)} min`, demo: r.data.demo, draft: r.data.draft })),
+  ...notes.map((n) => ({ kind: 'Note', title: n.data.title, url: href.note(n.id), date: n.data.updatedDate ?? n.data.pubDate, description: n.data.description, meta: `${readingTime(n.body)} min`, demo: n.data.demo, draft: n.data.draft })),
+]
+  .sort((a, b) => b.date.valueOf() - a.date.valueOf())
+  .slice(0, 5);
+
+const statCells = [
+  { n: stats.machines, label: 'Machines documented', href: '/machines/' },
+  { n: stats.writeups, label: 'Writeups published', href: '/writeups/' },
+  { n: stats.projects, label: 'Software projects', href: '/projects/' },
+  { n: stats.notes, label: 'Knowledge-base notes', href: '/notes/' },
+];
+
+const personLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  mainEntity: { '@type': 'Person', name: identity.displayName, alternateName: identity.alias, description: identity.role },
+};
+---
+
+<BaseLayout jsonLd={[personLd]}>
+  <!-- ── Hero ──────────────────────────────────────────────────────────── -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero__grid">
+      <div class="hero__copy">
+        <div class="hero__meta">
+          {
+            identity.availability.show && (
+              <span class="chip">
+                <span class="dot dot--live" aria-hidden="true" />
+                {identity.availability.label}
+              </span>
+            )
+          }
+          <span class="chip muted">{identity.role}</span>
+        </div>
+
+        <h1 id="hero-title" class="display hero__title">
+          {
+            identity.statement
+              .split(/(?<=\.)\s+/)
+              .map((line, i) => <span class:list={['hero__line', `l${i}`]}>{line}</span>)
+          }
+        </h1>
+
+        <p class="lede hero__intro">{identity.intro}</p>
+
+        <div class="hero__cta">
+          <a class="btn btn--primary" href="/machines/" data-magnetic>Explore the archive <ArrowUpRight aria-hidden="true" /></a>
+          {
+            links.github && (
+              <a class="btn" href={links.github} rel="noopener noreferrer me" data-magnetic>
+                <SocialIcon name="github" size={15} /> GitHub
+              </a>
+            )
+          }
+          <span class="hero__hint mono">or press <kbd data-mod>Ctrl</kbd> <kbd>K</kbd></span>
+        </div>
+      </div>
+
+      <div class="hero__figure">
+        <KillChain />
+      </div>
+    </div>
+
+    <!-- Activity overview: every number is counted from published content -->
+    <div class="wrap">
+      <ul class="stats" aria-label="Activity overview">
+        {
+          statCells.map((s, i) => (
+            <li data-reveal style={`--reveal-delay:${i * 70}ms`}>
+              <a href={s.href} class="stats__cell">
+                <span class="stats__n tabular">{String(s.n).padStart(2, '0')}</span>
+                <span class="stats__label mono">{s.label}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="stats__note mono">Counted from published content at build time.</p>
+    </div>
+  </section>
+
+  <!-- ── 01 Selected work ──────────────────────────────────────────────── -->
+  <section class="section" aria-labelledby="s-work">
+    <div class="wrap">
+      <SectionHead no="01" title="Selected work" id="s-work" href="/projects/" linkLabel="All projects" />
+      {
+        lead ? (
+          <div class="work">
+            <a href={lead.url} class="work__lead" data-reveal>
+              <div class="work__media">
+                {lead.cover ? (
+                  <Image src={lead.cover} alt={lead.coverAlt ?? ''} widths={[480, 800, 1200]} sizes="(min-width: 1000px) 56vw, 100vw" loading="lazy" />
+                ) : (
+                  <Sigil name={lead.title} size={400} />
+                )}
+              </div>
+              <div class="work__body">
+                <p class="eyebrow">
+                  <b>{lead.kind}</b> · <time datetime={isoDate(lead.date)}>{fmtDate(lead.date, 'month')}</time>
+                  {lead.demo && <span class="demo-flag">demo</span>}
+                </p>
+                <h3 class="h2 work__title">{lead.title}</h3>
+                <p class="dim work__desc">{lead.description}</p>
+                <p class="tags">{lead.meta.map((m) => <span class="tag tag--plain">{m}</span>)}</p>
+              </div>
+            </a>
+            {rest.length > 0 && (
+              <ol class="work__rest">
+                {rest.map((f, i) => (
+                  <li data-reveal style={`--reveal-delay:${(i + 1) * 80}ms`}>
+                    <a href={f.url} class="work__item">
+                      <span class="work__no mono">{String(i + 2).padStart(2, '0')}</span>
+                      <span class="work__ibody">
+                        <span class="eyebrow">
+                          {f.kind}
+                          {f.demo && <span class="demo-flag">demo</span>}
+                        </span>
+                        <span class="h3 work__ititle">{f.title}</span>
+                        <span class="work__idesc">{f.description}</span>
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+        ) : (
+          <div class="empty">
+            <p class="empty__title">Nothing featured yet.</p>
+            <p>
+              Set <code>featured: true</code> on a project, research article or writeup to place it here.
+            </p>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <!-- ── 02 Machine log ────────────────────────────────────────────────── -->
+  <section class="section" aria-labelledby="s-machines">
+    <div class="wrap">
+      <SectionHead no="02" title="Machine log" id="s-machines" href="/machines/" linkLabel="Full archive" />
+      {
+        machines.length ? (
+          <div data-reveal>
+            <MachineTable machines={machines.slice(0, 6)} writeupFor={writeupFor} />
+          </div>
+        ) : (
+          <div class="empty">
+            <p class="empty__title">No machines logged yet.</p>
+            <p>
+              Run <code>npm run new:machine</code> to add the first one.
+            </p>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <!-- ── 03 Publications ───────────────────────────────────────────────── -->
+  <section class="section" aria-labelledby="s-pubs">
+    <div class="wrap">
+      <SectionHead no="03" title="Latest publications" id="s-pubs" href="/writeups/" linkLabel="All writeups" />
+      {
+        publications.length ? (
+          <EntryList entries={publications} />
+        ) : (
+          <div class="empty">
+            <p class="empty__title">No publications yet.</p>
+            <p>
+              Start with <code>npm run new:writeup</code> or <code>npm run new:note</code>.
+            </p>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <!-- ── 04 Currently ──────────────────────────────────────────────────── -->
+  <section class="section" aria-labelledby="s-now">
+    <div class="wrap">
+      <SectionHead no="04" title="Currently" id="s-now" href="/journey/" linkLabel="The journey" />
+      <div class="now" data-reveal>
+        <p class="now__lead h2">What I'm working on <span class="dim">right now.</span></p>
+        <dl class="now__list">
+          {
+            currentFocus.items.map((it) => (
+              <div>
+                <dt class="mono">{it.label}</dt>
+                <dd>{it.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <p class="now__upd mono">Updated <time datetime={currentFocus.updated}>{fmtDate(new Date(currentFocus.updated))}</time></p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* Hero */
+  .hero {
+    position: relative;
+    padding-top: clamp(2.5rem, 1rem + 5vw, 6rem);
+    padding-bottom: var(--s-7);
+    overflow: clip;
+  }
+  .hero::before {
+    /* faint blueprint grid, fading out */
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.025) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.025) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 70% 60% at 70% 35%, #000 20%, transparent 75%);
+    pointer-events: none;
+  }
+  .hero__grid {
+    position: relative;
+    display: grid;
+    gap: var(--s-7);
+    align-items: center;
+  }
+  @media (min-width: 1080px) {
+    .hero__grid {
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: var(--s-6);
+    }
+  }
+  .hero__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3) var(--s-5);
+    margin-bottom: var(--s-6);
+  }
+  .hero__title {
+    display: flex;
+    flex-direction: column;
+  }
+  .hero__line {
+    display: block;
+  }
+  .hero__line.l1 {
+    color: var(--text-3);
+  }
+  .hero__line.l2 {
+    background: linear-gradient(92deg, var(--text) 30%, var(--accent-strong) 110%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__line {
+      animation: rise 900ms var(--ease-out) both;
+    }
+    .hero__line.l1 {
+      animation-delay: 90ms;
+    }
+    .hero__line.l2 {
+      animation-delay: 180ms;
+    }
+    .hero__intro,
+    .hero__cta {
+      animation: fade 900ms 320ms var(--ease-out) both;
+    }
+    .hero__figure {
+      animation: fade 1400ms 200ms var(--ease-out) both;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(0.35em);
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+  .hero__intro {
+    margin-top: var(--s-6);
+  }
+  .hero__cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3);
+    margin-top: var(--s-6);
+  }
+  .hero__hint {
+    margin-left: var(--s-3);
+    color: var(--text-3);
+    display: none;
+  }
+  @media (min-width: 960px) {
+    .hero__hint {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+    }
+  }
+  .hero__figure {
+    max-width: 560px;
+    width: 100%;
+    justify-self: center;
+  }
+  @media (max-width: 999px) {
+    .hero__figure {
+      max-width: 440px;
+    }
+  }
+
+  /* Stats */
+  .stats {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: clamp(3rem, 2rem + 4vw, 6rem);
+    border-top: 1px solid var(--line);
+    border-left: 1px solid var(--line);
+  }
+  @media (min-width: 800px) {
+    .stats {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .stats > li {
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .stats__cell {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--s-5);
+    height: 100%;
+    padding: var(--s-5);
+    transition: background var(--t-fast);
+  }
+  .stats__cell:hover {
+    background: var(--surface);
+  }
+  .stats__label {
+    color: var(--text-3);
+    font-size: var(--fs-2xs);
+    text-transform: uppercase;
+    letter-spacing: var(--track-caps);
+  }
+  .stats__n {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 1.6rem + 3vw, 4.5rem);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--text);
+    transition: color var(--t-fast);
+  }
+  .stats__cell:hover .stats__n {
+    color: var(--accent-strong);
+  }
+  .stats__note {
+    margin-top: var(--s-3);
+    color: var(--text-3);
+    font-size: var(--fs-2xs);
+  }
+
+  /* Selected work */
+  .work {
+    display: grid;
+    gap: var(--s-7);
+  }
+  @media (min-width: 1000px) {
+    .work {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+  .work__lead {
+    display: grid;
+    gap: var(--s-5);
+  }
+  .work__media {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--r-2);
+    background: var(--bg-2);
+  }
+  .work__media :global(img),
+  .work__media :global(svg) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 900ms var(--ease-out);
+  }
+  .work__lead:hover .work__media :global(img) {
+    transform: scale(1.025);
+  }
+  .work__title {
+    margin-top: var(--s-3);
+    transition: color var(--t-fast);
+  }
+  .work__lead:hover .work__title {
+    color: var(--accent-strong);
+  }
+  .work__desc {
+    margin-top: var(--s-3);
+    max-width: 60ch;
+  }
+  .work__body .tags {
+    margin-top: var(--s-4);
+  }
+  .work__rest {
+    list-style: none;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .work__rest li {
+    border-bottom: 1px solid var(--line);
+  }
+  .work__item {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    gap: var(--s-3);
+    padding: var(--s-5) 0;
+  }
+  .work__no {
+    color: var(--accent);
+    padding-top: 2px;
+  }
+  .work__ibody {
+    display: grid;
+    gap: var(--s-2);
+  }
+  .work__ititle {
+    transition: color var(--t-fast);
+  }
+  .work__item:hover .work__ititle {
+    color: var(--accent-strong);
+  }
+  .work__idesc {
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+  }
+
+  /* Now */
+  .now {
+    display: grid;
+    gap: var(--s-6);
+  }
+  @media (min-width: 900px) {
+    .now {
+      grid-template-columns: 1fr 1.3fr;
+      align-items: start;
+    }
+  }
+  .now__lead {
+    max-width: 14ch;
+  }
+  .now__list {
+    display: grid;
+    border-top: 1px solid var(--line);
+  }
+  .now__list > div {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    gap: var(--s-4);
+    padding: var(--s-4) 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .now__list dt {
+    color: var(--accent);
+    text-transform: uppercase;
+    font-size: var(--fs-2xs);
+    letter-spacing: var(--track-caps);
+    padding-top: 4px;
+  }
+  .now__list dd {
+    color: var(--text);
+  }
+  .now__upd {
+    grid-column: 1 / -1;
+    color: var(--text-3);
+    font-size: var(--fs-2xs);
+  }
+  @media (min-width: 900px) {
+    .now__upd {
+      grid-column: 2;
+    }
+  }
+</style>

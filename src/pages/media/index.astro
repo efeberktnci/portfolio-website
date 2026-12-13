@@ -1,0 +1,184 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import MediaCard from '../../components/MediaCard.astro';
+import { getMedia, getMachines, getWriteups, label } from '../../lib/content';
+
+const [media, machines, writeups] = await Promise.all([getMedia(), getMachines(), getWriteups()]);
+const mName = new Map(machines.map((m) => [m.id, m.data.name]));
+const wTitle = new Map(writeups.map((w) => [w.id, w.data.title]));
+const landscape = media.filter((m) => m.data.orientation === 'landscape');
+const portrait = media.filter((m) => m.data.orientation === 'portrait');
+const kinds = [...new Set(media.map((m) => m.data.kind))];
+const props = (m: (typeof media)[number]) => ({
+  item: m,
+  machineName: m.data.machine ? mName.get(m.data.machine.id) : undefined,
+  writeupTitle: m.data.writeup ? wTitle.get(m.data.writeup.id) : undefined,
+});
+---
+
+<BaseLayout title="Media" description="Pentesting timelapses, machine completion videos, technical demonstrations and short educational clips.">
+  <PageHead
+    index="06"
+    label="Gallery"
+    title="Media"
+    lede="Timelapses of full machine runs, short technical clips and project walkthroughs. Videos load only when you press play."
+  >
+    <Fragment slot="aside">
+      <p class="mono muted">{media.length} videos</p>
+      {
+        kinds.length > 1 && (
+          <div class="mf" role="group" aria-label="Filter by type" data-mf>
+            <button type="button" class="tag tag--plain" aria-pressed="true" data-kind="">
+              All
+            </button>
+            {kinds.map((k) => (
+              <button type="button" class="tag tag--plain" aria-pressed="false" data-kind={k}>
+                {label(k)}
+              </button>
+            ))}
+          </div>
+        )
+      }
+    </Fragment>
+  </PageHead>
+
+  <div class="wrap section media">
+    {
+      media.length === 0 && (
+        <div class="empty">
+          <p class="empty__title">No media yet.</p>
+          <p>
+            Add a video entry with <code>npm run new:media</code>. Host the video on YouTube, Instagram or LinkedIn — the site only stores
+            a thumbnail.
+          </p>
+        </div>
+      )
+    }
+    {
+      landscape.length > 0 && (
+        <section aria-labelledby="m-long">
+          <h2 id="m-long" class="eyebrow media__h">
+            <b>■</b> Timelapses & demonstrations · 16:9
+          </h2>
+          <ul class="media__grid">
+            {landscape.map((m) => (
+              <MediaCard {...props(m)} />
+            ))}
+          </ul>
+        </section>
+      )
+    }
+    {
+      portrait.length > 0 && (
+        <section aria-labelledby="m-short">
+          <h2 id="m-short" class="eyebrow media__h">
+            <b>■</b> Shorts · 9:16
+          </h2>
+          <ul class="media__rail">
+            {portrait.map((m) => (
+              <MediaCard {...props(m)} />
+            ))}
+          </ul>
+        </section>
+      )
+    }
+    <p class="mono muted media__note">
+      Videos are hosted on the linked platforms. Playing one loads that platform's player; nothing is requested before you press play.
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  .media {
+    display: grid;
+    gap: var(--s-9);
+  }
+  .media__h {
+    margin-bottom: var(--s-5);
+  }
+  .media__grid {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--s-7) var(--s-5);
+  }
+  @media (min-width: 760px) {
+    .media__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .media__rail {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+    gap: var(--s-6) var(--s-5);
+  }
+  @media (min-width: 1400px) {
+    .media__rail {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+  .media__note {
+    font-size: var(--fs-2xs);
+  }
+  .mf {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  @media (min-width: 900px) {
+    .mf {
+      justify-content: flex-end;
+    }
+  }
+  .mf button {
+    cursor: pointer;
+    min-height: 32px;
+  }
+  .mf button[aria-pressed='true'] {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+  .no-js .mf {
+    display: none;
+  }
+</style>
+
+<script>
+  // Click-to-load: swap the poster for a privacy-enhanced iframe; one at a time.
+  let current: { frame: HTMLElement; poster: Element } | null = null;
+  document.querySelectorAll<HTMLButtonElement>('[data-play]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const frame = btn.closest<HTMLElement>('[data-video]')!;
+      const id = frame.dataset.video;
+      if (!id || !/^[\w-]{11}$/.test(id)) return;
+      if (current) {
+        current.frame.querySelector('iframe')?.remove();
+        current.frame.append(current.poster);
+      }
+      const poster = frame.querySelector('.md__poster')!;
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
+      iframe.title = btn.getAttribute('aria-label')?.replace(/^Play video: /, '').replace(/ \(loads YouTube\)$/, '') ?? 'Video';
+      iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation allow-popups');
+      poster.remove();
+      frame.append(iframe);
+      current = { frame, poster };
+      iframe.focus();
+    });
+  });
+
+  const group = document.querySelector('[data-mf]');
+  const cards = [...document.querySelectorAll<HTMLElement>('.md')];
+  group?.querySelectorAll<HTMLButtonElement>('button').forEach((b) =>
+    b.addEventListener('click', () => {
+      group.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      cards.forEach((c) => (c.hidden = !!b.dataset.kind && c.dataset.kind !== b.dataset.kind));
+      document.querySelectorAll<HTMLElement>('.media section').forEach((s) => (s.hidden = !s.querySelector('.md:not([hidden])')));
+    }),
+  );
+</script>

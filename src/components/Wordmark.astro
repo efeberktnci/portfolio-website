@@ -1,0 +1,59 @@
+---
+/**
+ * Wordmark: a "viewfinder" mark (two corner brackets framing a point —
+ * observation before action) + the alias set in Space Grotesk with a
+ * violet full stop. The mark doubles as the favicon (public/favicon.svg).
+ */
+import { identity } from '../site.config';
+interface Props {
+  size?: 'sm' | 'md' | 'lg';
+  showText?: boolean;
+}
+const { size = 'md', showText = true } = Astro.props;
+---
+
+<span class:list={['wm', `wm--${size}`]}>
+  <svg class="wm__mark" viewBox="0 0 32 32" aria-hidden="true" fill="none">
+    <path d="M3 12V3h9" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"></path>
+    <path d="M29 20v9h-9" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"></path>
+    <rect x="13" y="13" width="6" height="6" fill="var(--accent)"></rect>
+  </svg>
+  {showText && <span class="wm__text">{identity.alias}<span class="wm__dot">.</span></span>}
+</span>
+
+<style>
+  .wm {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    color: var(--text);
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .wm__mark {
+    width: 1.15em;
+    height: 1.15em;
+    flex: none;
+  }
+  .wm__mark rect {
+    transform-origin: 16px 16px;
+    transition: transform var(--t-med) var(--ease-out);
+  }
+  :global(a:hover) > .wm .wm__mark rect {
+    transform: rotate(45deg) scale(0.85);
+  }
+  .wm__dot {
+    color: var(--accent);
+  }
+  .wm--sm {
+    font-size: 1.05rem;
+  }
+  .wm--md {
+    font-size: 1.6rem;
+  }
+  .wm--lg {
+    font-size: clamp(2.5rem, 8vw, 5rem);
+  }
+</style>

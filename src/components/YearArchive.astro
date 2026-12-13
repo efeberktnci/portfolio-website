@@ -1,0 +1,23 @@
+---
+/** Groups entries by year with a sticky year label — shared by writeups & research indexes. */
+import EntryList, { type Entry } from './EntryList.astro';
+interface Props {
+  entries: Entry[];
+}
+const { entries } = Astro.props;
+const groups = new Map<number, Entry[]>();
+for (const e of entries) {
+  const y = e.date?.getUTCFullYear() ?? 0;
+  if (!groups.has(y)) groups.set(y, []);
+  groups.get(y)!.push(e);
+}
+---
+
+{
+  [...groups.entries()].map(([year, list]) => (
+    <section class="year-group" aria-label={`${year}`}>
+      <h2 class="year-group__y tabular">{year || 'Undated'}</h2>
+      <EntryList entries={list} />
+    </section>
+  ))
+}

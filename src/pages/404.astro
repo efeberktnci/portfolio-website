@@ -1,0 +1,29 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Not found" description="This page does not exist." noindex>
+  <section class="wrap nf">
+    <p class="eyebrow"><b>404</b> / Not found</p>
+    <h1 class="display">Nothing on <span class="dim">this port.</span></h1>
+    <p class="lede">The page you requested doesn't exist — it may have moved, or the link was mistyped.</p>
+    <div class="nf__cta">
+      <a class="btn btn--primary" href="/">Back home</a>
+      <button type="button" class="btn" data-palette-open>Search the archive</button>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf {
+    display: grid;
+    gap: var(--s-5);
+    justify-items: start;
+    padding-block: clamp(4rem, 10vw, 9rem);
+  }
+  .nf__cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+  }
+</style>

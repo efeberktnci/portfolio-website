@@ -1,0 +1,143 @@
+---
+/** Editorial publication list: kind · date | title + description | meta. */
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import { fmtDate, isoDate } from '../lib/content';
+import { Image } from 'astro:assets';
+import { machineLogo } from '../lib/artwork';
+/** A machine logo for entries that link to a machine or its HTB writeup. */
+const logoFor = (url: string) => { const m = url.match(/\/(?:machines\/|writeups\/htb-)([\w-]+)\/?$/); return m ? machineLogo(m[1]) : undefined; };
+
+export interface Entry {
+  kind: string;
+  title: string;
+  url: string;
+  date?: Date;
+  description?: string;
+  meta?: string;
+  demo?: boolean;
+  draft?: boolean;
+  /** Extra attributes for the list item (e.g. data-* hooks for filters). */
+  attrs?: Record<string, string>;
+}
+interface Props {
+  entries: Entry[];
+  numbered?: boolean;
+}
+const { entries, numbered = false } = Astro.props;
+---
+
+<ol class:list={['el', { 'el--num': numbered }]}>
+  {
+    entries.map((e, i) => (
+      <li data-reveal style={`--reveal-delay:${Math.min(i, 6) * 50}ms`} {...(e.attrs ?? {})}>
+        <a href={e.url} class="el__row">
+          <span class="el__side mono">
+            {numbered && <span class="el__no">{String(i + 1).padStart(2, '0')}</span>}
+            <span class="el__kind">{e.kind}</span>
+            {e.date && <time datetime={isoDate(e.date)}>{fmtDate(e.date)}</time>}
+          </span>
+          <span class="el__main">
+            <span class="el__title">
+              {logoFor(e.url) && <Image src={logoFor(e.url)!} alt="" width={80} height={80} class="el__logo" />}
+              {e.title}
+              {e.demo && <span class="demo-flag">demo</span>}
+              {e.draft && <span class="demo-flag draft-flag">draft</span>}
+            </span>
+            {e.description && <span class="el__desc">{e.description}</span>}
+          </span>
+          <span class="el__meta mono">
+            {e.meta}
+            <ArrowUpRight size={16} aria-hidden="true" />
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .el__title :global(.el__logo) { display: inline-block; width: 1.6em; height: 1.6em; border-radius: 50%; vertical-align: middle; margin: -0.2em 0.6em 0 0; }
+  .el {
+    list-style: none;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .el > li {
+    border-bottom: 1px solid var(--line);
+  }
+  .el__row {
+    display: grid;
+    gap: var(--s-2) var(--s-6);
+    padding: var(--s-5) 0;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 760px) {
+    .el__row {
+      grid-template-columns: 11rem minmax(0, 1fr) auto;
+      align-items: baseline;
+    }
+  }
+  .el__side {
+    display: flex;
+    gap: 0.9rem;
+    color: var(--text-3);
+    font-size: var(--fs-2xs);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  @media (min-width: 760px) {
+    .el__side {
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+  }
+  .el__no {
+    color: var(--accent);
+  }
+  .el__kind {
+    color: var(--text-2);
+  }
+  .el__main {
+    display: grid;
+    gap: 0.4rem;
+    min-width: 0;
+  }
+  .el__title {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.7rem;
+    font-family: var(--font-display);
+    font-size: var(--fs-xl);
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    color: var(--text);
+    transition: color var(--t-fast);
+  }
+  .el__desc {
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+    max-width: 70ch;
+  }
+  .el__meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--fs-2xs);
+    color: var(--text-3);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+  .el__meta :global(svg) {
+    transition: transform var(--t-med) var(--ease-out), color var(--t-fast);
+  }
+  .el__row:hover .el__title {
+    color: var(--accent-strong);
+  }
+  .el__row:hover .el__meta :global(svg) {
+    transform: translate(2px, -2px);
+    color: var(--accent);
+  }
+</style>
