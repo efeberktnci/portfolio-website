@@ -4,8 +4,12 @@ import PageHead from '../../components/PageHead.astro';
 import YearArchive from '../../components/YearArchive.astro';
 import { getWriteups, getMachines, href, readingTime, label } from '../../lib/content';
 import { PLATFORMS, OSES, DIFFICULTIES } from '../../content.config';
+import { asLang, pick } from '../../i18n';
 
-const [writeups, machines] = await Promise.all([getWriteups(), getMachines()]);
+const lang = asLang(Astro.currentLocale);
+const t = pick(lang);
+
+const [writeups, machines] = await Promise.all([getWriteups(lang), getMachines(lang)]);
 const byId = new Map(machines.map((m) => [m.id, m]));
 
 const SHORT: Record<string, string> = {
@@ -14,8 +18,8 @@ const SHORT: Record<string, string> = {
   portswigger: 'PortSwigger',
   letsdefend: 'LetsDefend',
   vulnhub: 'VulnHub',
-  lab: 'Lab',
-  other: 'Other',
+  lab: t('Lab', 'Lab'),
+  other: t('Other', 'Diğer'),
 };
 
 // Hack The Box writeups live on their machine page; the archive lists standalone ones.
@@ -28,12 +32,12 @@ const rows = writeups.filter((w) => !w.data.machine).map((w) => {
 });
 
 const entries = rows.map(({ w, m, platform, os, difficulty }) => ({
-  kind: [SHORT[platform], os && label(os), difficulty && label(difficulty)].filter(Boolean).join(' · '),
+  kind: [SHORT[platform], os && label(os, lang), difficulty && label(difficulty, lang)].filter(Boolean).join(' · '),
   title: w.data.title,
   url: href.writeup(w.id),
   date: w.data.pubDate,
   description: w.data.description,
-  meta: `${readingTime(w.body)} min`,
+  meta: t(`${readingTime(w.body)} min`, `${readingTime(w.body)} dk`),
   demo: w.data.demo,
   draft: w.data.draft,
   attrs: {
@@ -51,25 +55,25 @@ const count = (key: 'platform' | 'os' | 'difficulty', v: string) => rows.filter(
 const tabs = PLATFORMS.filter((p) => count('platform', p) > 0);
 
 const tagCounts = new Map<string, number>();
-writeups.forEach((w) => w.data.tags.forEach((t) => tagCounts.set(t, (tagCounts.get(t) ?? 0) + 1)));
+writeups.forEach((w) => w.data.tags.forEach((tg) => tagCounts.set(tg, (tagCounts.get(tg) ?? 0) + 1)));
 const topTags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 14);
 ---
 
-<BaseLayout title="Writeups" description="Step-by-step penetration testing writeups for retired and authorized lab machines — reconnaissance to privilege escalation, with defensive takeaways.">
+<BaseLayout title={t('Writeups', 'Writeup’lar')} description={t('Step-by-step penetration testing writeups for retired and authorized lab machines — reconnaissance to privilege escalation, with defensive takeaways.', 'Emekli ve yetkili laboratuvar makineleri için adım adım sızma testi writeup’ları — keşiften yetki yükseltmeye, savunma dersleriyle birlikte.')}>
   <PageHead
     index="02"
-    label="Writeups"
-    title="Writeups"
-    lede="Full attack paths for retired and authorized lab machines — reconnaissance to root — each ending with what a defender should change."
+    label={t('Writeups', 'Writeup’lar')}
+    title={t('Writeups', 'Writeup’lar')}
+    lede={t('Full attack paths for retired and authorized lab machines — reconnaissance to root — each ending with what a defender should change.', 'Emekli ve yetkili laboratuvar makineleri için tam saldırı yolları — keşiften root’a — her biri bir savunucunun neyi değiştirmesi gerektiğiyle biter.')}
   >
     <Fragment slot="aside">
-      <p class="mono muted">{writeups.length} published</p>
+      <p class="mono muted">{writeups.length} {t('published', 'yayımlandı')}</p>
       {
         topTags.length > 0 && (
-          <p class="tag-cloud" role="group" aria-label="Filter by tag">
-            {topTags.map(([t, n]) => (
-              <button type="button" class="tag wx-tag" data-wx-tag={t} aria-pressed="false">
-                {t}
+          <p class="tag-cloud" role="group" aria-label={t('Filter by tag', 'Etikete göre filtrele')}>
+            {topTags.map(([tg, n]) => (
+              <button type="button" class="tag wx-tag" data-wx-tag={tg} aria-pressed="false">
+                {tg}
                 <span class="count">{n}</span>
               </button>
             ))}
@@ -85,59 +89,59 @@ const topTags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].loca
         <>
           <div class="wx__tabs" role="tablist" aria-label="Platform">
             <button type="button" role="tab" class="wx__tab" data-wx-tab="" aria-selected="true" aria-controls="wx-results">
-              All <span class="wx__n">{rows.length}</span>
+              {t('All', 'Tümü')} <span class="wx__n">{rows.length}</span>
             </button>
             {tabs.map((p) => (
               <button type="button" role="tab" class="wx__tab" data-wx-tab={p} aria-selected="false" aria-controls="wx-results" tabindex="-1">
-                {label(p)} <span class="wx__n">{count('platform', p)}</span>
+                {label(p, lang)} <span class="wx__n">{count('platform', p)}</span>
               </button>
             ))}
           </div>
 
-          <form class="wx__tools" role="search" aria-label="Filter writeups" data-wx-form>
+          <form class="wx__tools" role="search" aria-label={t('Filter writeups', 'Writeup’ları filtrele')} data-wx-form>
             <div class="wx__search">
               <label for="wx-q" class="sr-only">
-                Search writeups
+                {t('Search writeups', 'Writeup’larda ara')}
               </label>
-              <input id="wx-q" name="q" type="search" placeholder="Search title, machine or technique…" autocomplete="off" />
+              <input id="wx-q" name="q" type="search" placeholder={t('Search title, machine or technique…', 'Başlık, makine veya teknik ara…')} autocomplete="off" />
             </div>
             <div class="wx__field">
-              <label for="wx-difficulty">Difficulty</label>
+              <label for="wx-difficulty">{t('Difficulty', 'Zorluk')}</label>
               <select id="wx-difficulty" name="difficulty">
-                <option value="">All</option>
+                <option value="">{t('All', 'Tümü')}</option>
                 {DIFFICULTIES.map((d) => (
                   <option value={d} disabled={count('difficulty', d) === 0}>
-                    {label(d)} ({count('difficulty', d)})
+                    {label(d, lang)} ({count('difficulty', d)})
                   </option>
                 ))}
               </select>
             </div>
             <div class="wx__field">
-              <label for="wx-os">OS</label>
+              <label for="wx-os">{t('OS', 'İşletim sistemi')}</label>
               <select id="wx-os" name="os">
-                <option value="">All</option>
+                <option value="">{t('All', 'Tümü')}</option>
                 {OSES.map((o) => (
                   <option value={o} disabled={count('os', o) === 0}>
-                    {label(o)} ({count('os', o)})
+                    {label(o, lang)} ({count('os', o)})
                   </option>
                 ))}
               </select>
             </div>
             <div class="wx__field">
-              <label for="wx-sort">Sort</label>
+              <label for="wx-sort">{t('Sort', 'Sırala')}</label>
               <select id="wx-sort" name="sort">
-                <option value="date-desc">Newest first</option>
-                <option value="date-asc">Oldest first</option>
+                <option value="date-desc">{t('Newest first', 'En yeni')}</option>
+                <option value="date-asc">{t('Oldest first', 'En eski')}</option>
               </select>
             </div>
             <input type="hidden" name="platform" value="" />
             <input type="hidden" name="tag" value="" />
             <div class="wx__bar">
               <p class="mono wx__count" role="status" aria-live="polite" data-wx-count>
-                {rows.length} writeups
+                {rows.length} writeup
               </p>
               <button type="reset" class="btn btn--sm">
-                Reset filters
+                {t('Reset filters', 'Filtreleri sıfırla')}
               </button>
             </div>
           </form>
@@ -147,16 +151,16 @@ const topTags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].loca
           </div>
           <div class="empty" data-wx-empty hidden>
             <p class="empty__title" data-wx-empty-title>
-              No writeups match these filters.
+              {t('No writeups match these filters.', 'Bu filtrelere uyan writeup yok.')}
             </p>
             <p>
-              Try another platform, difficulty or tag — or <button type="button" class="linklike" data-wx-clear>clear all filters</button>.
+              {t('Try another platform, difficulty or tag — or', 'Başka bir platform, zorluk veya etiket deneyin — ya da')} <button type="button" class="linklike" data-wx-clear>{t('clear all filters', 'tüm filtreleri temizleyin')}</button>.
             </p>
           </div>
         </>
       ) : (
         <div class="empty">
-          <p class="empty__title">No writeups published yet.</p>
+          <p class="empty__title">{t('No writeups published yet.', 'Henüz writeup yayımlanmadı.')}</p>
           <p>
             Create one with <code>npm run new:writeup</code>. Writeups for active machines are never published.
           </p>

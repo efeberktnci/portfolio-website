@@ -1,0 +1,109 @@
+---
+/**
+ * EN / TR switch. Each option links to the same page in that language, is
+ * prefetched on hover/focus so the switch is instant, and records the choice
+ * (src/scripts/site.ts) so later visits open in it. A highlight slides under
+ * the current language.
+ */
+import Globe from '@lucide/astro/icons/globe';
+import { asLang, pathFor, LANGS } from '../i18n';
+
+const current = asLang(Astro.currentLocale);
+const names = { en: 'English', tr: 'Türkçe' } as const;
+---
+
+<div class="lang" role="group" aria-label={current === 'tr' ? 'Dil' : 'Language'} data-current={current}>
+  <Globe size={14} aria-hidden="true" class="lang__globe" />
+  <div class="lang__track">
+    <span class="lang__thumb" aria-hidden="true"></span>
+    {
+      LANGS.map((l) => (
+        <a
+          href={pathFor(Astro.url.pathname, l) + (Astro.url.search ?? '')}
+          hreflang={l}
+          lang={l}
+          data-lang-switch={l}
+          data-astro-prefetch="hover"
+          aria-current={l === current ? 'true' : undefined}
+          title={names[l]}
+        >
+          {l.toUpperCase()}
+        </a>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .lang {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 3px 3px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--bg-2);
+    transition: border-color var(--t-fast);
+  }
+  .lang:hover,
+  .lang:focus-within {
+    border-color: var(--line-strong);
+  }
+  .lang__globe {
+    color: var(--text-3);
+  }
+  .lang__track {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .lang__thumb {
+    position: absolute;
+    inset: 0 50% 0 0;
+    border-radius: 999px;
+    background: var(--accent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent), 0 2px 10px -2px color-mix(in srgb, var(--accent) 60%, transparent);
+    transition: transform 0.28s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  .lang[data-current='tr'] .lang__thumb {
+    transform: translateX(100%);
+  }
+  .lang a {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    min-width: 38px;
+    height: 30px;
+    padding: 0 0.55rem;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--text-3);
+    transition: color var(--t-fast);
+  }
+  .lang a:hover {
+    color: var(--text);
+  }
+  .lang a[aria-current] {
+    color: #0b0b0f;
+  }
+  .lang a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  /* Slide before the next page loads, so the click feels immediate. */
+  .lang.is-switching[data-current='en'] .lang__thumb {
+    transform: translateX(100%);
+  }
+  .lang.is-switching[data-current='tr'] .lang__thumb {
+    transform: translateX(0);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lang__thumb {
+      transition: none;
+    }
+  }
+</style>

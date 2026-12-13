@@ -1,7 +1,7 @@
 ---
-import { render } from 'astro:content';
 import ArticleLayout from '../../layouts/ArticleLayout.astro';
-import { getResearch, readingTime, related, prevNext, href, label, type Research } from '../../lib/content';
+import { getResearch, readingTime, related, prevNext, href, label, renderEntry, type Research } from '../../lib/content';
+import { asLang, pick } from '../../i18n';
 
 export async function getStaticPaths() {
   const all = await getResearch();
@@ -11,16 +11,19 @@ interface Props {
   entry: Research;
   all: Research[];
 }
-const { entry, all } = Astro.props;
-const { Content, headings } = await render(entry);
+const lang = asLang(Astro.currentLocale);
+const t = pick(lang);
+const all = await getResearch(lang);
+const entry = all.find((r) => r.id === Astro.props.entry.id) ?? Astro.props.entry;
+const { Content, headings } = await renderEntry(entry);
 const { prev, next } = prevNext(all, entry.id);
-const toSimple = (r?: Research) => (r ? { title: r.data.title, url: href.research(r.id), kind: label(r.data.kind) } : undefined);
+const toSimple = (r?: Research) => (r ? { title: r.data.title, url: href.research(r.id), kind: label(r.data.kind, lang) } : undefined);
 ---
 
 <ArticleLayout
   kind="Research"
-  badge={label(entry.data.kind)}
-  crumbs={[{ label: 'Research', href: '/research/' }]}
+  badge={label(entry.data.kind, lang)}
+  crumbs={[{ label: t('Research', 'Araştırma'), href: '/research/' }]}
   title={entry.data.title}
   description={entry.data.description}
   pubDate={entry.data.pubDate}

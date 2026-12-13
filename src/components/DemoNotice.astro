@@ -3,7 +3,9 @@ interface Props {
   demo?: boolean;
   draft?: boolean;
 }
+import { asLang, pick } from '../i18n';
 const { demo, draft } = Astro.props;
+const t = pick(Astro.currentLocale);
 ---
 
 {
@@ -11,13 +13,17 @@ const { demo, draft } = Astro.props;
     <div class="notice" role="note">
       {demo && (
         <p>
-          <span class="demo-flag">demo</span> Demonstration entry used to verify layouts. It is not a real completion, project or finding,
-          and is excluded from production builds.
+          <span class="demo-flag">demo</span>{' '}
+          {t(
+            'Demonstration entry used to verify layouts. It is not a real completion, project or finding, and is excluded from production builds.',
+            'Düzenleri doğrulamak için kullanılan gösterim girdisi. Gerçek bir tamamlama, proje ya da bulgu değildir; canlı derlemeye alınmaz.',
+          )}
         </p>
       )}
       {draft && (
         <p>
-          <span class="demo-flag draft-flag">draft</span> Draft — visible only in local development. Never built or indexed.
+          <span class="demo-flag draft-flag">{t('draft', 'taslak')}</span>{' '}
+          {t('Draft — visible only in local development. Never built or indexed.', 'Taslak — yalnızca yerel geliştirmede görünür. Derlenmez, dizine eklenmez.')}
         </p>
       )}
     </div>

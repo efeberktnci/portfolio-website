@@ -86,14 +86,17 @@ export function initWriteupFilters() {
     });
     tagBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.wxTag === s.tag)));
 
-    countEl.textContent = shown === total ? `${total} writeup${total === 1 ? '' : 's'}` : `${shown} of ${total} writeups`;
+    const TR = document.documentElement.lang === 'tr';
+    countEl.textContent = TR
+      ? shown === total ? `${total} writeup` : `${total} writeup içinden ${shown}`
+      : shown === total ? `${total} writeup${total === 1 ? '' : 's'}` : `${shown} of ${total} writeups`;
     if (empty) empty.hidden = shown > 0;
     results.hidden = shown === 0;
     if (emptyTitle) {
       const onlyPlatform = s.platform && !s.q && !s.difficulty && !s.os && !s.tag;
       emptyTitle.textContent = onlyPlatform
-        ? `No ${PLATFORM_LABEL[s.platform] ?? s.platform} writeups published yet.`
-        : 'No writeups match these filters.';
+        ? TR ? `Henüz ${PLATFORM_LABEL[s.platform] ?? s.platform} writeup’ı yayımlanmadı.` : `No ${PLATFORM_LABEL[s.platform] ?? s.platform} writeups published yet.`
+        : TR ? 'Bu filtrelere uyan writeup yok.' : 'No writeups match these filters.';
     }
 
     const url = new URL(location.href);

@@ -3,7 +3,8 @@
  * through these helpers so draft/demo filtering, sorting, URLs and derived
  * data (reading time, related entries, stats) behave identically everywhere.
  */
-import { getCollection, type CollectionEntry, type CollectionKey } from 'astro:content';
+import { getCollection, render, type CollectionEntry, type CollectionKey } from 'astro:content';
+import { asLang, DATE_LOCALE, type Lang } from '../i18n';
 
 const DEV = import.meta.env.DEV;
 /** Demo content: visible in dev; in builds only with SHOW_DEMO=true. */
@@ -32,12 +33,77 @@ async function visible<C extends CollectionKey>(name: C) {
 
 const time = (d?: Date) => (d ? d.valueOf() : 0);
 
-export async function getMachines() {
-  const all = await visible('machines');
+/* ── Localization ─────────────────────────────────────────────────────── */
+
+type Base = 'machines' | 'writeups' | 'projects' | 'notes' | 'research' | 'journey' | 'certifications';
+const TR_COLLECTION = {
+  machines: 'machinesTr',
+  writeups: 'writeupsTr',
+  projects: 'projectsTr',
+  notes: 'notesTr',
+  research: 'researchTr',
+  journey: 'journeyTr',
+  certifications: 'certificationsTr',
+} as const satisfies Record<Base, CollectionKey>;
+
+const trCache = new Map<Base, Promise<Map<string, CollectionEntry<CollectionKey>>>>();
+function trEntries(name: Base) {
+  if (!trCache.has(name))
+    trCache.set(
+      name,
+      getCollection(TR_COLLECTION[name]).then((list) => new Map(list.map((e) => [e.id, e as CollectionEntry<CollectionKey>]))),
+    );
+  return trCache.get(name)!;
+}
+
+/** Overlays defined translated fields; arrays of objects merge item by item. */
+function overlay(data: Record<string, unknown>, extra: Record<string, unknown>) {
+  const out: Record<string, unknown> = { ...data };
+  for (const [k, v] of Object.entries(extra)) {
+    if (v === undefined || v === null) continue;
+    const orig = data[k];
+    if (Array.isArray(v) && Array.isArray(orig) && v.some((x) => x && typeof x === 'object')) {
+      out[k] = orig.map((o, i) =>
+        v[i] && typeof o === 'object' ? { ...o, ...Object.fromEntries(Object.entries(v[i]).filter(([, x]) => x != null)) } : o,
+      );
+    } else out[k] = v;
+  }
+  return out;
+}
+
+/** Points a localized entry at the translation whose body it renders. */
+const SOURCE = Symbol('source');
+
+/** Returns the entries with Turkish prose laid over them when lang is 'tr'. */
+async function localize<E extends { id: string; data: object }>(name: Base, list: E[], lang?: Lang): Promise<E[]> {
+  if (asLang(lang) !== 'tr') return list;
+  const map = await trEntries(name);
+  return list.map((e) => {
+    const t = map.get(e.id);
+    if (!t) return e;
+    return Object.assign({}, e, {
+      data: overlay(e.data as Record<string, unknown>, t.data as Record<string, unknown>),
+      body: (t as { body?: string }).body,
+      [SOURCE]: t,
+    }) as E;
+  });
+}
+
+/** Renders the translated body when there is one, the original otherwise. */
+export function renderEntry(entry: { id: string }) {
+  const src = (entry as Record<symbol, unknown>)[SOURCE] ?? entry;
+  return render(src as CollectionEntry<CollectionKey>);
+}
+
+/** True when this entry is shown with a Turkish translation. */
+export const isTranslated = (entry: object) => SOURCE in entry;
+
+export async function getMachines(lang?: Lang) {
+  const all = await localize('machines', await visible('machines'), lang);
   return all.sort((a, b) => time(b.data.completed) - time(a.data.completed));
 }
-export async function getWriteups() {
-  const all = await visible('writeups');
+export async function getWriteups(lang?: Lang) {
+  const all = await localize('writeups', await visible('writeups'), lang);
   const machines = await getMachines();
   const ids = new Set(machines.map((m) => m.id));
   const active = new Set(machines.filter((m) => m.data.machineState === 'active').map((m) => m.id));
@@ -47,24 +113,28 @@ export async function getWriteups() {
     .filter((w) => !w.data.machine || (ids.has(w.data.machine.id) && !active.has(w.data.machine.id)))
     .sort((a, b) => time(b.data.pubDate) - time(a.data.pubDate));
 }
-export async function getProjects() {
-  const all = await visible('projects');
+export async function getProjects(lang?: Lang) {
+  const all = await localize('projects', await visible('projects'), lang);
   return all.sort((a, b) => a.data.order - b.data.order || time(b.data.pubDate) - time(a.data.pubDate));
 }
-export async function getNotes() {
-  const all = await visible('notes');
-  return all.sort((a, b) => a.data.title.localeCompare(b.data.title));
+export async function getNotes(lang?: Lang) {
+  const all = await localize('notes', await visible('notes'), lang);
+  return all.sort((a, b) => a.data.title.localeCompare(b.data.title, asLang(lang)));
 }
-export async function getResearch() {
-  const all = await visible('research');
+export async function getResearch(lang?: Lang) {
+  const all = await localize('research', await visible('research'), lang);
   return all.sort((a, b) => time(b.data.pubDate) - time(a.data.pubDate));
 }
 export async function getMedia() {
   const all = await visible('media');
   return all.sort((a, b) => time(b.data.pubDate) - time(a.data.pubDate));
 }
-export async function getCerts() {
-  const all = await visible('certifications');
+export async function getJourney(lang?: Lang) {
+  const all = await localize('journey', await visible('journey'), lang);
+  return all.sort((a, b) => time(b.data.date) - time(a.data.date));
+}
+export async function getCerts(lang?: Lang) {
+  const all = await localize('certifications', await visible('certifications'), lang);
   return all.sort((a, b) => time(b.data.date) - time(a.data.date));
 }
 
@@ -118,7 +188,7 @@ export function prevNext<T extends { id: string }>(list: T[], id: string) {
 
 /* ── Formatting & labels ──────────────────────────────────────────────── */
 
-export function fmtDate(d?: Date, style: 'long' | 'short' | 'month' = 'long'): string {
+export function fmtDate(d?: Date, style: 'long' | 'short' | 'month' = 'long', lang?: Lang): string {
   if (!d) return '—';
   const opts: Intl.DateTimeFormatOptions =
     style === 'long'
@@ -126,7 +196,7 @@ export function fmtDate(d?: Date, style: 'long' | 'short' | 'month' = 'long'): s
       : style === 'month'
         ? { year: 'numeric', month: 'short' }
         : { year: '2-digit', month: '2-digit', day: '2-digit' };
-  return new Intl.DateTimeFormat('en-GB', { ...opts, timeZone: 'UTC' }).format(d);
+  return new Intl.DateTimeFormat(DATE_LOCALE[asLang(lang)], { ...opts, timeZone: 'UTC' }).format(d);
 }
 export const isoDate = (d?: Date) => (d ? d.toISOString().slice(0, 10) : '');
 
@@ -179,7 +249,52 @@ export const LABELS: Record<string, string> = {
   education: 'Education',
   milestone: 'Milestone',
 };
-export const label = (k: string) => LABELS[k] ?? k.replace(/-/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
+/** Turkish labels; brand and OS names stay as they are. */
+export const LABELS_TR: Record<string, string> = {
+  lab: 'Ev laboratuvarı',
+  other: 'Diğer',
+  easy: 'Kolay',
+  medium: 'Orta',
+  hard: 'Zor',
+  insane: 'Çok zor',
+  completed: 'Tamamlandı',
+  'in-progress': 'Devam ediyor',
+  abandoned: 'Ara verildi',
+  active: 'Aktif',
+  retired: 'Emekli',
+  maintained: 'Bakımı sürüyor',
+  archived: 'Arşivlendi',
+  experimental: 'Deneysel',
+  'security-tool': 'Güvenlik aracı',
+  automation: 'Python otomasyonu',
+  networking: 'Ağ',
+  monitoring: 'Güvenlik izleme',
+  web: 'Web uygulaması',
+  'open-source': 'Açık kaynak',
+  experiment: 'Deney',
+  software: 'Yazılım mühendisliği',
+  'vulnerability-research': 'Zafiyet araştırması',
+  'tool-comparison': 'Araç karşılaştırması',
+  'defensive-analysis': 'Savunma analizi',
+  'deep-dive': 'Derinlemesine inceleme',
+  disclosure: 'Bildirim',
+  timelapse: 'Hızlandırılmış',
+  completion: 'Tamamlama',
+  demo: 'Gösterim',
+  showcase: 'Proje vitrini',
+  clip: 'Kısa klip',
+  course: 'Kurs',
+  machine: 'Makine',
+  certification: 'Sertifika',
+  project: 'Proje',
+  research: 'Araştırma',
+  education: 'Eğitim',
+  milestone: 'Kilometre taşı',
+  earned: 'Alındı',
+  planned: 'Planlandı',
+};
+export const label = (k: string, lang?: Lang) =>
+  (asLang(lang) === 'tr' ? LABELS_TR[k] : undefined) ?? LABELS[k] ?? k.replace(/-/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
 
 export const DIFFICULTY_LEVEL: Record<string, number> = { easy: 1, medium: 2, hard: 3, insane: 4 };
 
@@ -207,24 +322,25 @@ export async function getStats() {
 export type TaggedItem = { kind: string; title: string; url: string; date?: Date; description?: string };
 
 /** Every published entry that carries tags, flattened for tag pages. */
-export async function getTagIndex(): Promise<Map<string, TaggedItem[]>> {
+export async function getTagIndex(lang?: Lang): Promise<Map<string, TaggedItem[]>> {
   const [machines, writeups, projects, notes, research, media] = await Promise.all([
-    getMachines(),
-    getWriteups(),
-    getProjects(),
-    getNotes(),
-    getResearch(),
+    getMachines(lang),
+    getWriteups(lang),
+    getProjects(lang),
+    getNotes(lang),
+    getResearch(lang),
     getMedia(),
   ]);
+  const k = (en: string, tr: string) => (asLang(lang) === 'tr' ? tr : en);
   const items: (TaggedItem & { tags: string[] })[] = [
-    ...machines.map((e) => ({ kind: 'Machine', title: e.data.name, url: href.machine(e.id), date: e.data.completed, description: e.data.summary, tags: e.data.tags })),
+    ...machines.map((e) => ({ kind: k('Machine', 'Makine'), title: e.data.name, url: href.machine(e.id), date: e.data.completed, description: e.data.summary, tags: e.data.tags })),
     ...writeups
       .filter((e) => !e.data.machine)
-      .map((e) => ({ kind: 'Writeup', title: e.data.title, url: href.writeup(e.id), date: e.data.pubDate, description: e.data.description, tags: e.data.tags })),
-    ...projects.map((e) => ({ kind: 'Project', title: e.data.title, url: href.project(e.id), date: e.data.pubDate, description: e.data.description, tags: e.data.tags })),
-    ...notes.map((e) => ({ kind: 'Note', title: e.data.title, url: href.note(e.id), date: e.data.pubDate, description: e.data.description, tags: e.data.tags })),
-    ...research.map((e) => ({ kind: 'Research', title: e.data.title, url: href.research(e.id), date: e.data.pubDate, description: e.data.description, tags: e.data.tags })),
-    ...media.map((e) => ({ kind: 'Media', title: e.data.title, url: '/media/#' + e.id, date: e.data.pubDate, description: e.data.description, tags: e.data.tags })),
+      .map((e) => ({ kind: k('Writeup', 'Writeup'), title: e.data.title, url: href.writeup(e.id), date: e.data.pubDate, description: e.data.description, tags: e.data.tags })),
+    ...projects.map((e) => ({ kind: k('Project', 'Proje'), title: e.data.title, url: href.project(e.id), date: e.data.pubDate, description: e.data.description, tags: e.data.tags })),
+    ...notes.map((e) => ({ kind: k('Note', 'Not'), title: e.data.title, url: href.note(e.id), date: e.data.pubDate, description: e.data.description, tags: e.data.tags })),
+    ...research.map((e) => ({ kind: k('Research', 'Araştırma'), title: e.data.title, url: href.research(e.id), date: e.data.pubDate, description: e.data.description, tags: e.data.tags })),
+    ...media.map((e) => ({ kind: k('Media', 'Medya'), title: e.data.title, url: '/media/#' + e.id, date: e.data.pubDate, description: e.data.description, tags: e.data.tags })),
   ];
   const map = new Map<string, TaggedItem[]>();
   for (const { tags, ...item } of items) {
@@ -258,7 +374,19 @@ const CATEGORY_LABELS: Record<string, string> = {
   'cyber-security-101': 'TryHackMe · Cyber Security 101',
   general: 'General',
 };
-export const categoryLabel = (c: string) => CATEGORY_LABELS[c] ?? label(c);
+const CATEGORY_LABELS_TR: Record<string, string> = {
+  networking: 'Ağ',
+  web: 'Web güvenliği',
+  enumeration: 'Keşif',
+  privesc: 'Yetki yükseltme',
+  tooling: 'Güvenlik araçları',
+  forensics: 'Dijital adli bilişim',
+  soc: 'SOC temelleri',
+  monitoring: 'Güvenlik izleme',
+  general: 'Genel',
+};
+export const categoryLabel = (c: string, lang?: Lang) =>
+  (asLang(lang) === 'tr' ? CATEGORY_LABELS_TR[c] : undefined) ?? CATEGORY_LABELS[c] ?? label(c, lang);
 
 /** Folder path below the category, e.g. notes/web/injection/x.md → ['injection']. */
 export function noteSubpath(note: Note): string[] {
@@ -268,7 +396,7 @@ export function noteSubpath(note: Note): string[] {
 
 export type NoteTree = { category: string; label: string; notes: Note[]; sub: Map<string, Note[]> }[];
 
-export function buildNoteTree(notes: Note[]): NoteTree {
+export function buildNoteTree(notes: Note[], lang?: Lang): NoteTree {
   const map = new Map<string, { notes: Note[]; sub: Map<string, Note[]> }>();
   for (const n of notes) {
     const c = noteCategory(n);
@@ -281,6 +409,6 @@ export function buildNoteTree(notes: Note[]): NoteTree {
     } else bucket.notes.push(n);
   }
   return [...map.entries()]
-    .sort((a, b) => categoryLabel(a[0]).localeCompare(categoryLabel(b[0])))
-    .map(([category, v]) => ({ category, label: categoryLabel(category), ...v }));
+    .sort((a, b) => categoryLabel(a[0], lang).localeCompare(categoryLabel(b[0], lang)))
+    .map(([category, v]) => ({ category, label: categoryLabel(category, lang), ...v }));
 }

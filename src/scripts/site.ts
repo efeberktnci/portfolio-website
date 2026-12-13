@@ -5,6 +5,39 @@
 const root = document.documentElement;
 root.classList.replace('no-js', 'js');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** UI strings for this page's language: t(english, turkish). */
+const TR = root.lang === 'tr';
+const t = (en: string, tr: string) => (TR ? tr : en);
+
+addEventListener('pageshow', () => document.querySelectorAll('.lang.is-switching').forEach((el) => el.classList.remove('is-switching')));
+
+/* ── Language switch ───────────────────────────────────────────────────
+   Remember the choice and keep the reader's place: the scroll position is
+   carried over as a fraction of the page, since the two languages differ a
+   little in length. */
+document.querySelectorAll<HTMLAnchorElement>('[data-lang-switch]').forEach((a) =>
+  a.addEventListener('click', () => {
+    if (a.getAttribute('aria-current') !== 'true') a.closest('.lang')?.classList.add('is-switching');
+    try {
+      localStorage.setItem('lang', a.dataset.langSwitch!);
+      const max = document.documentElement.scrollHeight - innerHeight;
+      if (max > 0 && scrollY > 0) sessionStorage.setItem('lang-scroll', String(scrollY / max));
+    } catch {
+      /* storage blocked: the switch still navigates */
+    }
+  }),
+);
+try {
+  const at = sessionStorage.getItem('lang-scroll');
+  if (at) {
+    sessionStorage.removeItem('lang-scroll');
+    const go = () => scrollTo({ top: Number(at) * (document.documentElement.scrollHeight - innerHeight), behavior: 'instant' });
+    if (document.readyState === 'complete') go();
+    else addEventListener('load', go, { once: true });
+  }
+} catch {
+  /* ignore */
+}
 
 /* ── Reveal on scroll ──────────────────────────────────────────────────── */
 const revealables = document.querySelectorAll<HTMLElement>('[data-reveal]');
@@ -32,7 +65,7 @@ const LANG_LABEL: Record<string, string> = {
   shellsession: 'Terminal',
   'shell-session': 'Terminal',
   terminal: 'Terminal',
-  output: 'Output',
+  output: TR ? 'Çıktı' : 'Output',
   sh: 'Shell',
   bash: 'Bash',
   zsh: 'Zsh',
@@ -42,9 +75,9 @@ const LANG_LABEL: Record<string, string> = {
   python: 'Python',
   js: 'JavaScript',
   ts: 'TypeScript',
-  plaintext: 'Text',
-  txt: 'Text',
-  text: 'Text',
+  plaintext: TR ? 'Metin' : 'Text',
+  txt: TR ? 'Metin' : 'Text',
+  text: TR ? 'Metin' : 'Text',
 };
 const COPY_ICON =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
@@ -74,19 +107,19 @@ document.querySelectorAll<HTMLPreElement>('.prose pre.astro-code').forEach((pre)
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'copy-btn';
-  btn.innerHTML = `${COPY_ICON}<span>Copy</span>`;
-  btn.setAttribute('aria-label', `Copy ${label.textContent} code`);
+  btn.innerHTML = `${COPY_ICON}<span>${t('Copy', 'Kopyala')}</span>`;
+  btn.setAttribute('aria-label', t(`Copy ${label.textContent} code`, `${label.textContent} kodunu kopyala`));
   btn.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(copyText(pre, terminal));
       btn.dataset.state = 'copied';
-      btn.querySelector('span')!.textContent = 'Copied';
+      btn.querySelector('span')!.textContent = t('Copied', 'Kopyalandı');
     } catch {
-      btn.querySelector('span')!.textContent = 'Press Ctrl+C';
+      btn.querySelector('span')!.textContent = t('Press Ctrl+C', 'Ctrl+C’ye basın');
     }
     setTimeout(() => {
       delete btn.dataset.state;
-      btn.querySelector('span')!.textContent = 'Copy';
+      btn.querySelector('span')!.textContent = t('Copy', 'Kopyala');
     }, 1800);
   });
   bar.append(label, btn);
@@ -101,7 +134,7 @@ document.querySelectorAll<HTMLTableElement>('.prose table').forEach((t) => {
   box.className = 'table-scroll';
   box.tabIndex = 0;
   box.setAttribute('role', 'region');
-  box.setAttribute('aria-label', 'Scrollable table');
+  box.setAttribute('aria-label', t('Scrollable table', 'Kaydırılabilir tablo'));
   t.replaceWith(box);
   box.append(t);
 });
@@ -112,7 +145,7 @@ document.querySelectorAll<HTMLHeadingElement>('.prose :is(h2, h3)[id]').forEach(
   a.href = `#${h.id}`;
   a.className = 'heading-anchor';
   a.textContent = '#';
-  a.setAttribute('aria-label', `Link to section: ${h.textContent}`);
+  a.setAttribute('aria-label', t(`Link to section: ${h.textContent}`, `Bölüme bağlantı: ${h.textContent}`));
   h.append(a);
 });
 
@@ -130,7 +163,7 @@ if (box) {
   document.querySelectorAll<HTMLImageElement>('[data-zoom] img').forEach((img) => {
     img.tabIndex = 0;
     img.setAttribute('role', 'button');
-    img.setAttribute('aria-label', `Enlarge image: ${img.alt || 'figure'}`);
+    img.setAttribute('aria-label', t(`Enlarge image: ${img.alt || 'figure'}`, `Görseli büyüt: ${img.alt || 'şekil'}`));
     const open = () => {
       opener = img;
       big.src = img.currentSrc || img.src;
@@ -181,7 +214,7 @@ if (diagrams.length) {
         const fig = document.createElement('figure');
         fig.className = 'mermaid-frame';
         fig.setAttribute('role', 'img');
-        fig.setAttribute('aria-label', 'Diagram');
+        fig.setAttribute('aria-label', t('Diagram', 'Diyagram'));
         fig.innerHTML = svg;
         pre.replaceWith(fig);
       } catch (err) {
@@ -205,11 +238,11 @@ document.querySelectorAll<HTMLButtonElement>('[data-copy-link]').forEach((btn) =
     const label = btn.querySelector('[data-label]');
     try {
       await navigator.clipboard.writeText(url);
-      if (label) label.textContent = 'Link copied';
+      if (label) label.textContent = t('Link copied', 'Bağlantı kopyalandı');
     } catch {
-      if (label) label.textContent = 'Copy failed';
+      if (label) label.textContent = t('Copy failed', 'Kopyalanamadı');
     }
-    setTimeout(() => label && (label.textContent = 'Copy link'), 1800);
+    setTimeout(() => label && (label.textContent = t('Copy link', 'Bağlantıyı kopyala')), 1800);
   });
 });
 

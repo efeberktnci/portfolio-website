@@ -25,7 +25,7 @@ export const OSES = ['linux', 'windows', 'freebsd', 'other'] as const;
 export const DIFFICULTIES = ['easy', 'medium', 'hard', 'insane'] as const;
 
 const machines = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/machines' }),
+  loader: glob({ pattern: ['**/*.{md,mdx}', '!**/*.tr.{md,mdx}'], base: './src/content/machines' }),
   schema: ({ image }) =>
     z
       .object({
@@ -54,7 +54,7 @@ const machines = defineCollection({
 });
 
 const writeups = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/writeups' }),
+  loader: glob({ pattern: ['**/*.{md,mdx}', '!**/*.tr.{md,mdx}'], base: './src/content/writeups' }),
   schema: ({ image }) =>
     z.object({
       title: z.string(),
@@ -86,7 +86,7 @@ export const PROJECT_CATEGORIES = [
 ] as const;
 
 const projects = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/projects' }),
+  loader: glob({ pattern: ['**/*.{md,mdx}', '!**/*.tr.{md,mdx}'], base: './src/content/projects' }),
   schema: ({ image }) =>
     z.object({
       title: z.string(),
@@ -112,7 +112,7 @@ const projects = defineCollection({
 });
 
 const notes = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/notes' }),
+  loader: glob({ pattern: ['**/*.{md,mdx}', '!**/*.tr.{md,mdx}'], base: './src/content/notes' }),
   schema: z.object({
     title: z.string(),
     description: z.string().max(260).optional(),
@@ -126,7 +126,7 @@ const notes = defineCollection({
 });
 
 const research = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/research' }),
+  loader: glob({ pattern: ['**/*.{md,mdx}', '!**/*.tr.{md,mdx}'], base: './src/content/research' }),
   schema: ({ image }) =>
     z.object({
       title: z.string(),
@@ -144,7 +144,7 @@ const research = defineCollection({
 });
 
 const media = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/media' }),
+  loader: glob({ pattern: ['**/*.{md,mdx}', '!**/*.tr.{md,mdx}'], base: './src/content/media' }),
   schema: ({ image }) =>
     z.object({
       title: z.string(),
@@ -168,7 +168,7 @@ const media = defineCollection({
 });
 
 const journey = defineCollection({
-  loader: glob({ pattern: '**/*.{md,yaml,yml}', base: './src/content/journey' }),
+  loader: glob({ pattern: ['**/*.{md,yaml,yml}', '!**/*.tr.{md,yaml,yml}'], base: './src/content/journey' }),
   schema: z.object({
     title: z.string(),
     date: z.coerce.date(),
@@ -181,7 +181,7 @@ const journey = defineCollection({
 });
 
 const certifications = defineCollection({
-  loader: glob({ pattern: '**/*.{md,yaml,yml}', base: './src/content/certifications' }),
+  loader: glob({ pattern: ['**/*.{md,yaml,yml}', '!**/*.tr.{md,yaml,yml}'], base: './src/content/certifications' }),
   schema: z.object({
     name: z.string(),
     issuer: z.string(),
@@ -193,4 +193,52 @@ const certifications = defineCollection({
   }),
 });
 
-export const collections = { machines, writeups, projects, notes, research, media, journey, certifications };
+/* ── Turkish translations ──────────────────────────────────────────────────
+ * A translation sits next to its original as <name>.tr.md (or .tr.yaml) and
+ * carries only the fields that are prose. Everything else (dates, tags,
+ * status, links, images) always comes from the original. Same folder means
+ * relative image paths in the body keep working.
+ */
+const trId = ({ entry }: { entry: string }) => entry.replace(/\.tr\.(md|mdx|ya?ml)$/, '').toLowerCase();
+const tr = (dir: string, shape: z.ZodRawShape, ext = '{md,mdx}') =>
+  defineCollection({
+    loader: glob({ pattern: `**/*.tr.${ext}`, base: `./src/content/${dir}`, generateId: trId }),
+    schema: z.object(shape),
+  });
+const opt = z.string().optional();
+
+const machinesTr = tr('machines', { summary: opt, techniques: z.array(z.string()).optional() });
+const writeupsTr = tr('writeups', { title: opt, description: opt, coverAlt: opt });
+const projectsTr = tr('projects', {
+  title: opt,
+  description: opt,
+  coverAlt: opt,
+  screenshots: z.array(z.object({ alt: opt, caption: opt })).optional(),
+});
+const notesTr = tr('notes', { title: opt, description: opt });
+const researchTr = tr('research', {
+  title: opt,
+  description: opt,
+  coverAlt: opt,
+  attachments: z.array(z.object({ label: z.string() })).optional(),
+});
+const journeyTr = tr('journey', { title: opt, description: opt }, '{md,yaml,yml}');
+const certificationsTr = tr('certifications', { name: opt }, '{md,yaml,yml}');
+
+export const collections = {
+  machines,
+  writeups,
+  projects,
+  notes,
+  research,
+  media,
+  journey,
+  certifications,
+  machinesTr,
+  writeupsTr,
+  projectsTr,
+  notesTr,
+  researchTr,
+  journeyTr,
+  certificationsTr,
+};

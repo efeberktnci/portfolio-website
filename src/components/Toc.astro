@@ -6,6 +6,8 @@ interface Props {
 }
 const { headings, mobile = false } = Astro.props;
 const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
+import { asLang, pick } from '../i18n';
+const t = pick(Astro.currentLocale);
 ---
 
 {
@@ -13,8 +15,8 @@ const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
     (mobile ? (
       <details class="toc-m">
         <summary>
-          <span class="eyebrow">On this page</span>
-          <span class="mono muted">{items.filter((h) => h.depth === 2).length} sections</span>
+          <span class="eyebrow">{t('On this page', 'Bu sayfada')}</span>
+          <span class="mono muted">{items.filter((h) => h.depth === 2).length} {t('sections', 'bölüm')}</span>
         </summary>
         <ol>
           {items.map((h) => (
@@ -25,8 +27,8 @@ const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
         </ol>
       </details>
     ) : (
-      <nav class="toc" aria-label="Table of contents" data-toc>
-        <p class="eyebrow">On this page</p>
+      <nav class="toc" aria-label={t('Table of contents', 'İçindekiler')} data-toc>
+        <p class="eyebrow">{t('On this page', 'Bu sayfada')}</p>
         <ol>
           {items.map((h) => (
             <li class:list={[`d${h.depth}`]}>

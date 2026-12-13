@@ -16,6 +16,10 @@ interface Props {
 }
 const { item, machineName, writeupTitle } = Astro.props;
 const d = item.data;
+import { asLang, pick } from '../i18n';
+const lang = asLang(Astro.currentLocale);
+const t = pick(lang);
+
 const portrait = d.orientation === 'portrait';
 const externals = [
   d.links.youtube && { key: 'YouTube', url: d.links.youtube },
@@ -33,13 +37,13 @@ const externals = [
         ) : (
           <div class="md__gen" aria-hidden="true">
             <Sigil name={d.title} os="other" size={300} />
-            <span class="md__gen-k mono">{label(d.kind)}</span>
+            <span class="md__gen-k mono">{label(d.kind, lang)}</span>
           </div>
         )
       }
       {
         d.youtubeId ? (
-          <button type="button" class="md__play" data-play aria-label={`Play video: ${d.title} (loads YouTube)`}>
+          <button type="button" class="md__play" data-play aria-label={t(`Play video: ${d.title} (loads YouTube)`, `Videoyu oynat: ${d.title} (YouTube yüklenir)`)}>
             <Play size={20} aria-hidden="true" />
           </button>
         ) : null
@@ -49,7 +53,7 @@ const externals = [
   </div>
   <div class="md__body">
     <p class="eyebrow">
-      <b>{label(d.kind)}</b> · <time datetime={isoDate(d.pubDate)}>{fmtDate(d.pubDate)}</time>
+      <b>{label(d.kind, lang)}</b> · <time datetime={isoDate(d.pubDate)}>{fmtDate(d.pubDate, 'long', lang)}</time>
       {d.demo && <span class="demo-flag">demo</span>}
     </p>
     <h3 class="md__title">{d.title}</h3>
@@ -58,7 +62,7 @@ const externals = [
       {
         d.machine && machineName && (
           <li>
-            <a href={href.machine(d.machine.id)}>Machine · {machineName}</a>
+            <a href={href.machine(d.machine.id)}>{t('Machine', 'Makine')} · {machineName}</a>
           </li>
         )
       }

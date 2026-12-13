@@ -3,31 +3,34 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
 import YearArchive from '../../components/YearArchive.astro';
 import { getResearch, href, readingTime, label } from '../../lib/content';
+import { asLang, pick } from '../../i18n';
 
-const research = await getResearch();
+const lang = asLang(Astro.currentLocale);
+const t = pick(lang);
+const research = await getResearch(lang);
 const entries = research.map((r) => ({
-  kind: label(r.data.kind),
+  kind: label(r.data.kind, lang),
   title: r.data.title,
   url: href.research(r.id),
   date: r.data.pubDate,
   description: r.data.description,
-  meta: `${readingTime(r.body)} min`,
+  meta: t(`${readingTime(r.body)} min`, `${readingTime(r.body)} dk`),
   demo: r.data.demo,
   draft: r.data.draft,
 }));
 const kinds = [...new Set(research.map((r) => r.data.kind))];
 ---
 
-<BaseLayout title="Research" description="Original investigations, experiments, tool comparisons and defensive analysis — longer-form security research.">
+<BaseLayout title={t('Research', 'Araştırma')} description={t('Original investigations, experiments, tool comparisons and defensive analysis — longer-form security research.', 'Özgün incelemeler, deneyler, araç karşılaştırmaları ve savunma analizleri — uzun soluklu güvenlik araştırmaları.')}>
   <PageHead
     index="05"
-    label="Research"
-    title="Research"
-    lede="Original investigations: experiments run under controlled conditions, tool comparisons, defensive analysis and — when publication is authorized — disclosure reports."
+    label={t('Research', 'Araştırma')}
+    title={t('Research', 'Araştırma')}
+    lede={t('Original investigations: experiments run under controlled conditions, tool comparisons, defensive analysis and — when publication is authorized — disclosure reports.', 'Özgün incelemeler: kontrollü koşullarda yürütülen deneyler, araç karşılaştırmaları, savunma analizleri ve — yayımlanmasına izin verildiğinde — zafiyet bildirim raporları.')}
   >
     <Fragment slot="aside">
-      <p class="mono muted">{research.length} articles</p>
-      {kinds.length > 0 && <p class="tag-cloud">{kinds.map((k) => <span class="tag tag--plain">{label(k)}</span>)}</p>}
+      <p class="mono muted">{research.length} {t('articles', 'yazı')}</p>
+      {kinds.length > 0 && <p class="tag-cloud">{kinds.map((k) => <span class="tag tag--plain">{label(k, lang)}</span>)}</p>}
     </Fragment>
   </PageHead>
   <div class="wrap section">
@@ -36,7 +39,7 @@ const kinds = [...new Set(research.map((r) => r.data.kind))];
         <YearArchive entries={entries} />
       ) : (
         <div class="empty">
-          <p class="empty__title">No research published yet.</p>
+          <p class="empty__title">{t('No research published yet.', 'Henüz araştırma yayımlanmadı.')}</p>
           <p>
             Start an investigation with <code>npm run new:research</code>.
           </p>

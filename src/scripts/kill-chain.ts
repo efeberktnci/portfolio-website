@@ -14,7 +14,10 @@ const COLORS: Record<Stage['side'], [number, number, number]> = {
   defense: [52, 211, 153],
   both: [244, 244, 245],
 };
-const SIDE_LABEL: Record<Stage['side'], string> = { attack: '· attacker', defense: '· defender', both: '' };
+const TR = document.documentElement.lang === 'tr';
+const SIDE_LABEL: Record<Stage['side'], string> = TR
+  ? { attack: '· saldırgan', defense: '· savunan', both: '' }
+  : { attack: '· attacker', defense: '· defender', both: '' };
 const AUTOPLAY_MS = 4200;
 
 export function initKillChain() {
@@ -31,7 +34,7 @@ export function initKillChain() {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (matchMedia('(pointer: coarse)').matches) {
     const hint = fig.querySelector<HTMLElement>('.kc__hint');
-    if (hint) hint.textContent = 'Tap to advance the kill chain';
+    if (hint) hint.textContent = TR ? 'Saldırı zincirini ilerletmek için dokunun' : 'Tap to advance the kill chain';
   }
   const font = getComputedStyle(document.documentElement).getPropertyValue('--font-display').trim() || 'sans-serif';
 

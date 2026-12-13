@@ -23,7 +23,10 @@ interface Props {
   entries: Entry[];
   numbered?: boolean;
 }
+import { asLang, pick } from '../i18n';
 const { entries, numbered = false } = Astro.props;
+const lang = asLang(Astro.currentLocale);
+const t = pick(lang);
 ---
 
 <ol class:list={['el', { 'el--num': numbered }]}>
@@ -34,14 +37,14 @@ const { entries, numbered = false } = Astro.props;
           <span class="el__side mono">
             {numbered && <span class="el__no">{String(i + 1).padStart(2, '0')}</span>}
             <span class="el__kind">{e.kind}</span>
-            {e.date && <time datetime={isoDate(e.date)}>{fmtDate(e.date)}</time>}
+            {e.date && <time datetime={isoDate(e.date)}>{fmtDate(e.date, 'long', lang)}</time>}
           </span>
           <span class="el__main">
             <span class="el__title">
               {logoFor(e.url) && <Image src={logoFor(e.url)!} alt="" width={80} height={80} class="el__logo" />}
               {e.title}
-              {e.demo && <span class="demo-flag">demo</span>}
-              {e.draft && <span class="demo-flag draft-flag">draft</span>}
+              {e.demo && <span class="demo-flag">{t('demo', 'demo')}</span>}
+              {e.draft && <span class="demo-flag draft-flag">{t('draft', 'taslak')}</span>}
             </span>
             {e.description && <span class="el__desc">{e.description}</span>}
           </span>

@@ -15,20 +15,23 @@ interface Props {
   writeupFor: Record<string, string>;
   filterable?: boolean;
 }
+import { asLang, pick } from '../i18n';
 const { machines, writeupFor, filterable = false } = Astro.props;
+const lang = asLang(Astro.currentLocale);
+const t = pick(lang);
 ---
 
 <div class="mt">
   <div class="mt__head" aria-hidden="true">
-    <span>Completed</span>
-    <span>Machine</span>
-    <span class="mt__hide-sm">Platform</span>
-    <span class="mt__hide-sm">OS</span>
-    <span>Difficulty</span>
-    <span class="mt__hide-md">Owned</span>
-    <span class="mt__hide-md">Writeup</span>
+    <span>{t('Completed', 'Tamamlandı')}</span>
+    <span>{t('Machine', 'Makine')}</span>
+    <span class="mt__hide-sm">{t('Platform', 'Platform')}</span>
+    <span class="mt__hide-sm">{t('OS', 'İS')}</span>
+    <span>{t('Difficulty', 'Zorluk')}</span>
+    <span class="mt__hide-md">{t('Owned', 'Ele geçirildi')}</span>
+    <span class="mt__hide-md">{t('Writeup', 'Writeup')}</span>
   </div>
-  <ul class="mt__list" aria-label="Machines">
+  <ul class="mt__list" aria-label={t('Machines', 'Makineler')}>
     {
       machines.map((m) => {
         const d = m.data;
@@ -47,7 +50,7 @@ const { machines, writeupFor, filterable = false } = Astro.props;
             data-date={isoDate(d.completed)}
           >
             <span class="mt__date mono tabular">
-              {d.completed ? <time datetime={isoDate(d.completed)}>{fmtDate(d.completed)}</time> : <span>{label(d.status)}</span>}
+              {d.completed ? <time datetime={isoDate(d.completed)}>{fmtDate(d.completed, 'long', lang)}</time> : <span>{label(d.status, lang)}</span>}
             </span>
             <span class="mt__name">
               <span class="mt__sigil">
@@ -68,7 +71,7 @@ const { machines, writeupFor, filterable = false } = Astro.props;
             <span class="mt__hide-md mt__owned mono">
               {
                 d.machineState === 'starting-point' ? (
-                  <span class:list={{ on: d.rootOwned || d.userOwned }}>solved</span>
+                  <span class:list={{ on: d.rootOwned || d.userOwned }}>{t('solved', 'çözüldü')}</span>
                 ) : (
                   <>
                     <span class:list={{ on: d.userOwned }} aria-hidden="true">usr</span>
@@ -76,14 +79,15 @@ const { machines, writeupFor, filterable = false } = Astro.props;
                       {d.os === 'windows' ? 'adm' : 'root'}
                     </span>
                     <span class="sr-only">
-                      User {d.userOwned ? 'owned' : 'not owned'}; {priv} {d.rootOwned ? 'owned' : 'not owned'}
+                      {t('User', 'Kullanıcı')} {d.userOwned ? t('owned', 'ele geçirildi') : t('not owned', 'ele geçirilmedi')}; {priv}{' '}
+                      {d.rootOwned ? t('owned', 'ele geçirildi') : t('not owned', 'ele geçirilmedi')}
                     </span>
                   </>
                 )
               }
             </span>
             <span class="mt__hide-md mono mt__wu">
-              {w ? <span class="accent">Published</span> : d.machineState === 'active' ? <span>Withheld</span> : <span>—</span>}
+              {w ? <span class="accent">{t('Published', 'Yayında')}</span> : d.machineState === 'active' ? <span>{t('Withheld', 'Saklı')}</span> : <span>—</span>}
             </span>
           </li>
         );

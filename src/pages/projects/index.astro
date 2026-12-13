@@ -5,29 +5,32 @@ import PageHead from '../../components/PageHead.astro';
 import Sigil from '../../components/Sigil.astro';
 import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
 import { getProjects, href, label, fmtDate, isoDate } from '../../lib/content';
+import { asLang, pick } from '../../i18n';
 
-const projects = await getProjects();
+const lang = asLang(Astro.currentLocale);
+const t = pick(lang);
+const projects = await getProjects(lang);
 const cats = [...new Set(projects.map((p) => p.data.category))];
 ---
 
-<BaseLayout title="Projects" description="Security tools, automation, monitoring and software projects — each documented as an engineering case study.">
+<BaseLayout title={t('Projects', 'Projeler')} description={t('Security tools, automation, monitoring and software projects — each documented as an engineering case study.', 'Güvenlik araçları, otomasyon, izleme ve yazılım projeleri — her biri bir mühendislik vaka çalışması olarak belgelendi.')}>
   <PageHead
     index="03"
-    label="Portfolio"
-    title="Projects"
-    lede="Things I have built — security tools, automation, monitoring and the occasional experiment. Each one is written up as a case study: the problem, the design, and what went wrong."
+    label={t('Portfolio', 'Portfolyo')}
+    title={t('Projects', 'Projeler')}
+    lede={t('Things I have built — security tools, automation, monitoring and the occasional experiment. Each one is written up as a case study: the problem, the design, and what went wrong.', 'Geliştirdiğim şeyler — güvenlik araçları, otomasyon, izleme ve ara sıra deneyler. Her biri bir vaka çalışması olarak yazıldı: problem, tasarım ve neyin ters gittiği.')}
   >
     <Fragment slot="aside">
-      <p class="mono muted">{projects.length} projects</p>
+      <p class="mono muted">{projects.length} {t('projects', 'proje')}</p>
       {
         cats.length > 1 && (
-          <div class="pf" role="group" aria-label="Filter by category" data-pf>
+          <div class="pf" role="group" aria-label={t('Filter by category', 'Kategoriye göre filtrele')} data-pf>
             <button type="button" class="tag tag--plain" aria-pressed="true" data-cat="">
-              All
+              {t('All', 'Tümü')}
             </button>
             {cats.map((c) => (
               <button type="button" class="tag tag--plain" aria-pressed="false" data-cat={c}>
-                {label(c)}
+                {label(c, lang)}
               </button>
             ))}
           </div>
@@ -51,7 +54,7 @@ const cats = [...new Set(projects.map((p) => p.data.category))];
               </a>
               <div class="pj__body">
                 <p class="eyebrow">
-                  <b>{String(i + 1).padStart(2, '0')}</b> {label(p.data.category)}
+                  <b>{String(i + 1).padStart(2, '0')}</b> {label(p.data.category, lang)}
                   {p.data.demo && <span class="demo-flag">demo</span>}
                 </p>
                 <h2 class="h2 pj__title">
@@ -60,27 +63,27 @@ const cats = [...new Set(projects.map((p) => p.data.category))];
                 <p class="dim pj__desc">{p.data.description}</p>
                 <dl class="pj__facts mono">
                   <div>
-                    <dt>Status</dt>
+                    <dt>{t('Status', 'Durum')}</dt>
                     <dd>
-                      <span class:list={['pj__status', `s-${p.data.status}`]}>{label(p.data.status)}</span>
+                      <span class:list={['pj__status', `s-${p.data.status}`]}>{label(p.data.status, lang)}</span>
                     </dd>
                   </div>
                   {p.data.release && (
                     <div>
-                      <dt>Release</dt>
+                      <dt>{t('Release', 'Sürüm')}</dt>
                       <dd>v{p.data.release.version}</dd>
                     </div>
                   )}
                   <div>
-                    <dt>Started</dt>
+                    <dt>{t('Started', 'Başlangıç')}</dt>
                     <dd>
-                      <time datetime={isoDate(p.data.pubDate)}>{fmtDate(p.data.pubDate, 'month')}</time>
+                      <time datetime={isoDate(p.data.pubDate)}>{fmtDate(p.data.pubDate, 'month', lang)}</time>
                     </dd>
                   </div>
                 </dl>
                 {p.data.stack.length > 0 && <p class="tags">{p.data.stack.map((s) => <span class="tag tag--plain">{s}</span>)}</p>}
-                <a class="arrow-link pj__more" href={href.project(p.id)} aria-label={`Read the ${p.data.title} case study`}>
-                  Case study <ArrowUpRight aria-hidden="true" />
+                <a class="arrow-link pj__more" href={href.project(p.id)} aria-label={t(`Read the ${p.data.title} case study`, `${p.data.title} vaka çalışmasını oku`)}>
+                  {t('Case study', 'Vaka çalışması')} <ArrowUpRight aria-hidden="true" />
                 </a>
               </div>
             </li>
@@ -88,7 +91,7 @@ const cats = [...new Set(projects.map((p) => p.data.category))];
         </ol>
       ) : (
         <div class="empty">
-          <p class="empty__title">No projects yet.</p>
+          <p class="empty__title">{t('No projects yet.', 'Henüz proje yok.')}</p>
           <p>
             Document one with <code>npm run new:project</code>.
           </p>

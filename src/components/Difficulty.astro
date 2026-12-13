@@ -6,6 +6,8 @@ interface Props {
   compact?: boolean;
 }
 const { level, compact = false } = Astro.props;
+import { pick } from '../i18n';
+const t = pick(Astro.currentLocale);
 const n = DIFFICULTY_LEVEL[level] ?? 1;
 ---
 
@@ -13,7 +15,7 @@ const n = DIFFICULTY_LEVEL[level] ?? 1;
   <span class="diff__bars" aria-hidden="true">
     {[1, 2, 3, 4].map((i) => <i class:list={{ on: i <= n }} />)}
   </span>
-  <span class="diff__label">{label(level)}<span class="sr-only"> difficulty, {n} of 4</span></span>
+  <span class="diff__label">{label(level, Astro.currentLocale)}<span class="sr-only">{t(` difficulty, ${n} of 4`, ` zorluk, 4 üzerinden ${n}`)}</span></span>
 </span>
 
 <style>

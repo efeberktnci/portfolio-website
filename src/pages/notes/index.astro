@@ -3,21 +3,24 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHead from '../../components/PageHead.astro';
 import NotesNav from '../../components/NotesNav.astro';
 import { getNotes, buildNoteTree, href, fmtDate, isoDate } from '../../lib/content';
+import { asLang, pick } from '../../i18n';
 
-const notes = await getNotes();
-const tree = buildNoteTree(notes);
+const lang = asLang(Astro.currentLocale);
+const t = pick(lang);
+const notes = await getNotes(lang);
+const tree = buildNoteTree(notes, lang);
 const recent = [...notes].sort((a, b) => (b.data.updatedDate ?? b.data.pubDate).valueOf() - (a.data.updatedDate ?? a.data.pubDate).valueOf()).slice(0, 4);
 ---
 
-<BaseLayout title="Notes" description="A personal cybersecurity knowledge base: Linux, Windows, Active Directory, web security, networking, tooling and more.">
+<BaseLayout title={t('Notes', 'Notlar')} description={t('A personal cybersecurity knowledge base: Linux, Windows, Active Directory, web security, networking, tooling and more.', 'Kişisel siber güvenlik bilgi bankası: Linux, Windows, Active Directory, web güvenliği, ağ, araçlar ve daha fazlası.')}>
   <PageHead
     index="04"
-    label="Knowledge base"
-    title="Notes"
-    lede="A working wiki — short, cross-referenced notes on techniques, tools and concepts. Written for future me, published in case they help you."
+    label={t('Knowledge base', 'Bilgi bankası')}
+    title={t('Notes', 'Notlar')}
+    lede={t('A working wiki — short, cross-referenced notes on techniques, tools and concepts. Written for future me, published in case they help you.', 'Çalışan bir wiki — teknikler, araçlar ve kavramlar üzerine kısa, birbirine bağlı notlar. Gelecekteki kendim için yazıldı, size de yardımı dokunur diye yayımlandı.')}
   >
     <Fragment slot="aside">
-      <p class="mono muted">{notes.length} notes · {tree.length} categories</p>
+      <p class="mono muted">{t(`${notes.length} notes · ${tree.length} categories`, `${notes.length} not · ${tree.length} kategori`)}</p>
     </Fragment>
   </PageHead>
 
@@ -28,8 +31,8 @@ const recent = [...notes].sort((a, b) => (b.data.updatedDate ?? b.data.pubDate).
           <aside class="kb__side">
             <div class="kb__sticky">
               <label class="kb__filter">
-                <span class="sr-only">Filter notes</span>
-                <input type="search" placeholder="Filter notes…" data-kb-filter autocomplete="off" />
+                <span class="sr-only">{t('Filter notes', 'Notları filtrele')}</span>
+                <input type="search" placeholder={t('Filter notes…', 'Notları filtrele…')} data-kb-filter autocomplete="off" />
               </label>
               <NotesNav tree={tree} anchors />
             </div>
@@ -37,7 +40,7 @@ const recent = [...notes].sort((a, b) => (b.data.updatedDate ?? b.data.pubDate).
           <div class="kb__main">
             <section class="kb__recent" aria-labelledby="kb-recent">
               <h2 id="kb-recent" class="eyebrow">
-                <b>■</b> Recently updated
+                <b>■</b> {t('Recently updated', 'Son güncellenenler')}
               </h2>
               <ul>
                 {recent.map((n) => (
@@ -45,7 +48,7 @@ const recent = [...notes].sort((a, b) => (b.data.updatedDate ?? b.data.pubDate).
                     <a href={href.note(n.id)}>
                       <span class="h3">{n.data.title}</span>
                       <time class="mono muted" datetime={isoDate(n.data.updatedDate ?? n.data.pubDate)}>
-                        {fmtDate(n.data.updatedDate ?? n.data.pubDate)}
+                        {fmtDate(n.data.updatedDate ?? n.data.pubDate, 'long', lang)}
                       </time>
                     </a>
                   </li>
@@ -66,10 +69,10 @@ const recent = [...notes].sort((a, b) => (b.data.updatedDate ?? b.data.pubDate).
                         <span class="kb__t">
                           {n.data.title}
                           {n.data.demo && <span class="demo-flag">demo</span>}
-                          {n.data.draft && <span class="demo-flag draft-flag">draft</span>}
+                          {n.data.draft && <span class="demo-flag draft-flag">{t('draft', 'taslak')}</span>}
                         </span>
                         {n.data.description && <span class="kb__d">{n.data.description}</span>}
-                        <span class="kb__tags mono">{n.data.tags.map((t) => `#${t}`).join('  ')}</span>
+                        <span class="kb__tags mono">{n.data.tags.map((tg) => `#${tg}`).join('  ')}</span>
                       </a>
                     </li>
                   ))}
@@ -77,13 +80,13 @@ const recent = [...notes].sort((a, b) => (b.data.updatedDate ?? b.data.pubDate).
               </section>
             ))}
             <p class="empty" data-kb-empty hidden>
-              No notes match that filter.
+              {t('No notes match that filter.', 'Bu filtreye uyan not yok.')}
             </p>
           </div>
         </>
       ) : (
         <div class="empty">
-          <p class="empty__title">The knowledge base is empty.</p>
+          <p class="empty__title">{t('The knowledge base is empty.', 'Bilgi bankası boş.')}</p>
           <p>
             Add a note with <code>npm run new:note</code>. Put it in a category folder, e.g. <code>src/content/notes/linux/</code>.
           </p>

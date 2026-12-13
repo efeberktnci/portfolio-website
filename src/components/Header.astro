@@ -4,21 +4,25 @@ import Search from '@lucide/astro/icons/search';
 import Menu from '@lucide/astro/icons/menu';
 import X from '@lucide/astro/icons/x';
 import SocialIcon from './SocialIcon.astro';
-import { nav, identity } from '../site.config';
+import LangSwitch from './LangSwitch.astro';
+import { siteCopy } from '../site.config';
 import { socials } from '../lib/socials';
+import { pick, basePath } from '../i18n';
 
-const path = Astro.url.pathname;
+const t = pick(Astro.currentLocale);
+const { nav, identity } = siteCopy(Astro.currentLocale);
+const path = basePath(Astro.url.pathname);
 const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 const social = socials();
 ---
 
 <header class="hdr" data-hdr>
   <div class="wrap hdr__inner">
-    <a href="/" class="hdr__brand" aria-label={`${identity.alias} — home`}>
+    <a href="/" class="hdr__brand" aria-label={t(`${identity.alias} — home`, `${identity.alias} — ana sayfa`)}>
       <Wordmark size="md" />
     </a>
 
-    <nav class="hdr__nav" aria-label="Primary">
+    <nav class="hdr__nav" aria-label={t('Primary', 'Ana menü')}>
       <ul>
         {
           nav.slice(1).map((item) => (
@@ -33,26 +37,33 @@ const social = socials();
     </nav>
 
     <div class="hdr__tools">
-      <button type="button" class="hdr__search" data-palette-open aria-haspopup="dialog" aria-label="Search and commands (Control K)">
+      <LangSwitch />
+      <button
+        type="button"
+        class="hdr__search"
+        data-palette-open
+        aria-haspopup="dialog"
+        aria-label={t('Search and commands (Control K)', 'Arama ve komutlar (Control K)')}
+      >
         <Search size={15} aria-hidden="true" />
-        <span class="hdr__search-label">Search</span>
+        <span class="hdr__search-label">{t('Search', 'Ara')}</span>
         <span class="hdr__kbd" aria-hidden="true"><kbd data-mod>Ctrl</kbd><kbd>K</kbd></span>
       </button>
-      <button type="button" class="hdr__menu" data-menu-open aria-haspopup="dialog" aria-controls="mobile-menu" aria-label="Open menu">
+      <button type="button" class="hdr__menu" data-menu-open aria-haspopup="dialog" aria-controls="mobile-menu" aria-label={t('Open menu', 'Menüyü aç')}>
         <Menu size={20} aria-hidden="true" />
       </button>
     </div>
   </div>
 </header>
 
-<dialog id="mobile-menu" class="mnav" aria-label="Site menu">
+<dialog id="mobile-menu" class="mnav" aria-label={t('Site menu', 'Site menüsü')}>
   <div class="mnav__top wrap">
-    <a href="/" aria-label="Home"><Wordmark size="md" /></a>
-    <button type="button" class="hdr__menu" data-menu-close aria-label="Close menu">
+    <a href="/" aria-label={t('Home', 'Ana sayfa')}><Wordmark size="md" /></a>
+    <button type="button" class="hdr__menu" data-menu-close aria-label={t('Close menu', 'Menüyü kapat')}>
       <X size={22} aria-hidden="true" />
     </button>
   </div>
-  <nav class="wrap mnav__nav" aria-label="Mobile">
+  <nav class="wrap mnav__nav" aria-label={t('Mobile', 'Mobil menü')}>
     <ol>
       {
         nav.map((item, i) => (
@@ -67,7 +78,8 @@ const social = socials();
     </ol>
   </nav>
   <div class="wrap mnav__foot">
-    <button type="button" class="btn" data-palette-open data-menu-close><Search size={15} aria-hidden="true" /> Search</button>
+    <button type="button" class="btn" data-palette-open data-menu-close><Search size={15} aria-hidden="true" /> {t('Search', 'Ara')}</button>
+    <LangSwitch />
     <div class="mnav__social">
       {
         social.map((s) => (
