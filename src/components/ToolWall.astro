@@ -219,7 +219,8 @@ const t = pick(Astro.currentLocale);
     filter: none;
     opacity: 1;
   }
-  @media (prefers-reduced-motion: no-preference) {
+  /* Gentle float, kept on everywhere (the owner wants it moving). */
+  @media all {
     .tw__glow {
       animation: tw-breathe 9s ease-in-out infinite;
     }
