@@ -19,5 +19,3 @@ Three's website is served from an **S3-compatible bucket** found through **virtu
 **What it teaches:** subdomain/vhost discovery, using the AWS CLI against a custom endpoint, and the cloud misconfiguration of public write access.
 
 **The fix:** private buckets with least-privilege IAM policies, and never let a storage bucket double as an executable web root.
-
-> The full step-by-step solution for Three is on GitHub: [Three write-up](https://github.com/efeberktnci/cybersecurity-portfolio/blob/HEAD/writeups/hackthebox/Labs/Starting_Point/Tier_1/Three/README.md). It is kept there because its proof-of-concept web shell trips local antivirus; it will be published here directly once the site is hosted.

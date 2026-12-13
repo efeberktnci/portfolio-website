@@ -8,6 +8,8 @@ import DemoNotice from '../../components/DemoNotice.astro';
 import EntryList from '../../components/EntryList.astro';
 import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
 import Play from '@lucide/astro/icons/play';
+import ArrowDown from '@lucide/astro/icons/arrow-down';
+import BookOpen from '@lucide/astro/icons/book-open-text';
 import { machineLogo } from '../../lib/artwork';
 import { getMachines, getWriteups, getMedia, related, href, label, fmtDate, type Machine } from '../../lib/content';
 
@@ -24,7 +26,12 @@ const d = entry.data;
 const { Content } = await render(entry);
 const [writeups, media] = await Promise.all([getWriteups(), getMedia()]);
 const writeup = writeups.find((w) => w.data.machine?.id === entry.id);
-const Solution = writeup ? (await render(writeup)).Content : null;
+const sol = writeup ? await render(writeup) : null;
+const Solution = sol?.Content ?? null;
+const steps = sol ? sol.headings.filter((h) => h.depth === 2) : [];
+const words = writeup?.body ? writeup.body.replace(/!\[[^\]]*\]\([^)]*\)/g, ' ').split(/\s+/).filter(Boolean).length : 0;
+const minutes = Math.max(1, Math.round(words / 200));
+const solMeta = `${steps.length} sections · ${minutes} min read`;
 const logo = machineLogo(entry.id) ?? d.artwork;
 const clips = media.filter((m) => m.data.machine?.id === entry.id);
 const similar = related(entry, all, 3);
@@ -84,6 +91,13 @@ const facts = [
           {d.summary && <p class="lede">{d.summary}</p>}
           <div class="mdx__cta" data-pagefind-ignore>
             {
+              Solution && (
+                <a class="btn btn--primary" href="#solution">
+                  <BookOpen aria-hidden="true" /> Read my solution <ArrowDown aria-hidden="true" />
+                </a>
+              )
+            }
+            {
               d.machineState === 'active' ? (
                 <span class="btn" aria-disabled="true">
                   Writeup withheld — machine is active
@@ -98,6 +112,7 @@ const facts = [
               )
             }
           </div>
+          {Solution && <p class="mono mdx__ctanote" data-pagefind-ignore>Full step-by-step write-up on this page · {solMeta}</p>}
         </div>
       </div>
     </header>
@@ -120,6 +135,17 @@ const facts = [
         <div class="prose">
           <Content />
         </div>
+        {
+          Solution && (
+            <a class="mdx__cue" href="#solution" data-pagefind-ignore>
+              <span class="mdx__cueicon" aria-hidden="true"><ArrowDown /></span>
+              <span>
+                <strong>Keep reading — my full solution is below.</strong>
+                <span class="mono muted">Every command and screenshot, step by step · {solMeta}</span>
+              </span>
+            </a>
+          )
+        }
       </section>
 
       <div class="mdx__cols">
@@ -163,10 +189,27 @@ const facts = [
 
       {
         Solution && writeup && (
-          <section class="mdx__solution" aria-labelledby="sol-h">
-            <div class="mdx__solhead">
-              <h2 id="sol-h" class="eyebrow"><b>■</b> My solution</h2>
-              <p class="mono muted">{fmtDate(writeup.data.pubDate)}</p>
+          <section class="mdx__solution" id="solution" aria-labelledby="sol-h">
+            <div class="solban">
+              <p class="eyebrow"><b>■</b> Write-up · {fmtDate(writeup.data.pubDate)}</p>
+              <h2 id="sol-h" class="solban__title">My solution: how I solved {d.name}</h2>
+              <p class="solban__lede">The complete walkthrough — the commands I ran, the evidence I collected and how each finding led to the next step.</p>
+              <p class="mono solban__meta">{solMeta}</p>
+              {
+                steps.length > 0 && (
+                  <nav aria-label="Solution sections" data-pagefind-ignore>
+                    <ol class="solban__steps">
+                      {steps.map((h, i) => (
+                        <li>
+                          <a href={`#${h.slug}`}>
+                            <span class="mono">{String(i + 1).padStart(2, '0')}</span> {h.text.replace(/^\d+\.\s*/, '')}
+                          </a>
+                        </li>
+                      ))}
+                    </ol>
+                  </nav>
+                )
+              }
             </div>
             <div class="prose">
               <Solution />
@@ -342,15 +385,110 @@ const facts = [
     filter: drop-shadow(0 18px 40px rgb(0 0 0 / 0.5));
   }
   .mdx__solution {
-    border-top: 1px solid var(--line);
-    padding-top: var(--s-7);
+    scroll-margin-top: calc(var(--header-h) + 1.5rem);
   }
-  .mdx__solhead {
+  .mdx__ctanote {
+    margin-top: var(--s-4);
+    font-size: var(--fs-2xs);
+    color: var(--accent);
+    letter-spacing: 0.04em;
+  }
+  .mdx__cue {
     display: flex;
-    align-items: baseline;
-    justify-content: space-between;
+    align-items: center;
     gap: var(--s-4);
-    margin-bottom: var(--s-6);
+    margin-top: var(--s-6);
+    padding: var(--s-4) var(--s-5);
+    border: 1px solid var(--accent-line);
+    border-radius: var(--r-2);
+    background: var(--accent-wash);
+    transition: border-color var(--t-fast), background var(--t-fast);
+  }
+  .mdx__cue:hover {
+    border-color: var(--accent);
+    background: rgb(167 139 250 / 0.14);
+  }
+  .mdx__cue > span:last-child {
+    display: grid;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+  .mdx__cue .mono {
+    font-size: var(--fs-2xs);
+  }
+  .mdx__cueicon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #0b0b0f;
+    animation: cue-bob 1.8s ease-in-out infinite;
+  }
+  .mdx__cueicon :global(svg) {
+    width: 18px;
+    height: 18px;
+  }
+  @keyframes cue-bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(4px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mdx__cueicon { animation: none; }
+  }
+  .solban {
+    margin-bottom: var(--s-8);
+    padding: clamp(1.25rem, 3vw, 2.25rem);
+    border: 1px solid var(--accent-line);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--r-2);
+    background: linear-gradient(135deg, rgb(167 139 250 / 0.12), transparent 60%), var(--bg-2);
+  }
+  .solban__title {
+    margin-top: var(--s-3);
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 3.4vw, 2.4rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  .solban__lede {
+    margin-top: var(--s-3);
+    max-width: 62ch;
+    color: var(--text-2);
+  }
+  .solban__meta {
+    margin-top: var(--s-3);
+    font-size: var(--fs-2xs);
+    color: var(--accent);
+  }
+  .solban__steps {
+    list-style: none;
+    margin-top: var(--s-5);
+    padding: 0;
+    display: grid;
+    gap: 0.35rem 1.5rem;
+  }
+  @media (min-width: 700px) {
+    .solban__steps {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .solban__steps a {
+    display: flex;
+    gap: 0.6rem;
+    padding: 0.3rem 0;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+  .solban__steps a:hover {
+    color: var(--accent-strong);
+  }
+  .solban__steps .mono {
+    color: var(--accent);
+    font-size: var(--fs-2xs);
+    padding-top: 0.25em;
   }
   .mdx__solution .prose {
     max-width: 80ch;
