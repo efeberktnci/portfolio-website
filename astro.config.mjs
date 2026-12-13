@@ -18,12 +18,14 @@ export default defineConfig({
   trailingSlash: 'always',
   build: { format: 'directory', inlineStylesheets: 'auto' },
   prefetch: { prefetchAll: false, defaultStrategy: 'hover' },
+
   integrations: [
     mdx(),
     sitemap({
       filter: (page) => !page.includes('/og/') && !page.includes('/social/') && !page.includes('/404'),
     }),
   ],
+
   markdown: {
     syntaxHighlight: { type: 'shiki', excludeLangs: ['mermaid', 'math'] },
     shikiConfig: { theme: aetherTheme, wrap: false },
@@ -35,9 +37,11 @@ export default defineConfig({
       rehypePlugins: [rehypeExternalLinks, rehypeFigures],
     }),
   },
+
   vite: {
     plugins: [tailwindcss()],
     // Keep every script as an external file so the CSP can be `script-src 'self'`.
     build: { assetsInlineLimit: 0, chunkSizeWarningLimit: 2000 },
   },
+
 });
