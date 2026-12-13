@@ -82,16 +82,29 @@ const t = pick(Astro.currentLocale);
       hovering = false;
     });
 
-    setTimeout(() => {
-      setInterval(() => {
-        if (document.hidden || hovering) return;
-        const off = tiles.filter((el) => !el.classList.contains('on'));
-        const el = off[(Math.random() * off.length) | 0];
-        if (!el) return;
-        el.classList.add('on');
-        setTimeout(() => el.classList.remove('on'), 2600);
-      }, 800);
-    }, 1400);
+    // Light tiles from the first moment, spread across the board:
+    // never next to a lit tile or one of the last few picked.
+    const COLS = 4;
+    const recent: number[] = [];
+    const near = (a: number, b: number) => Math.abs((a % COLS) - (b % COLS)) <= 1 && Math.abs(Math.floor(a / COLS) - Math.floor(b / COLS)) <= 1;
+    function light() {
+      if (document.hidden || hovering) return;
+      const lit = tiles.map((el, i) => (el.classList.contains('on') ? i : -1)).filter((i) => i >= 0);
+      const avoid = [...lit, ...recent];
+      let pool = tiles.map((_, i) => i).filter((i) => !avoid.some((j) => near(i, j)));
+      if (!pool.length) pool = tiles.map((_, i) => i).filter((i) => !lit.some((j) => near(i, j)));
+      if (!pool.length) pool = tiles.map((_, i) => i).filter((i) => !avoid.includes(i));
+      if (!pool.length) return;
+      const i = pool[(Math.random() * pool.length) | 0];
+      recent.push(i);
+      if (recent.length > 2) recent.shift();
+      const el = tiles[i];
+      el.classList.add('on');
+      setTimeout(() => el.classList.remove('on'), 2600);
+    }
+    light();
+    setTimeout(light, 250);
+    setInterval(light, 800);
 
     // Lighting is a colour fade, so it stays on with reduced motion; the tilt does not.
     if (matchMedia('(hover: hover)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
