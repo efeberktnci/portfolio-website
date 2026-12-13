@@ -1,0 +1,398 @@
+---
+import { render } from 'astro:content';
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Sigil from '../../components/Sigil.astro';
+import Difficulty from '../../components/Difficulty.astro';
+import DemoNotice from '../../components/DemoNotice.astro';
+import EntryList from '../../components/EntryList.astro';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import Play from '@lucide/astro/icons/play';
+import { machineLogo } from '../../lib/artwork';
+import { getMachines, getWriteups, getMedia, related, href, label, fmtDate, type Machine } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const all = await getMachines();
+  return all.map((entry) => ({ params: { slug: entry.id }, props: { entry, all } }));
+}
+interface Props {
+  entry: Machine;
+  all: Machine[];
+}
+const { entry, all } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+const [writeups, media] = await Promise.all([getWriteups(), getMedia()]);
+const writeup = writeups.find((w) => w.data.machine?.id === entry.id);
+const Solution = writeup ? (await render(writeup)).Content : null;
+const logo = machineLogo(entry.id) ?? d.artwork;
+const clips = media.filter((m) => m.data.machine?.id === entry.id);
+const similar = related(entry, all, 3);
+const priv = d.os === 'windows' ? 'Administrator' : 'Root';
+
+const facts = [
+  { k: 'Platform', v: label(d.platform) },
+  { k: 'Operating system', v: label(d.os) },
+  { k: 'Completed', v: d.completed ? fmtDate(d.completed) : label(d.status) },
+  { k: 'Progress', v: label(d.status) },
+  { k: 'Machine state', v: d.machineState === 'n/a' ? 'Private lab' : label(d.machineState) },
+];
+---
+
+<BaseLayout
+  title={`${d.name} — ${label(d.os)} · ${label(d.difficulty)}`}
+  description={d.summary ?? `${d.name}: a ${label(d.difficulty).toLowerCase()} ${label(d.os)} machine on ${label(d.platform)}.`}
+  ogImage={`/og/machines/${entry.id}.png`}
+  ogType="article"
+  tags={d.tags}
+  searchable
+  searchType="Machine"
+>
+  <article class="mdx">
+    <header class="wrap mdx__head">
+      <nav class="mono mdx__crumbs" aria-label="Breadcrumb" data-pagefind-ignore>
+        <a href="/machines/">Machines</a> <span aria-hidden="true">/</span> <span aria-current="page">{d.name}</span>
+      </nav>
+      <div class="mdx__grid">
+        <div class="mdx__art">
+          {
+            logo ? (
+              <div class="mdx__logo">
+                <Image src={logo} alt={`${d.name} logo`} widths={[280, 560]} sizes="280px" loading="eager" />
+              </div>
+            ) : (
+              <Sigil name={d.name} os={d.os} difficulty={d.difficulty} size={420} />
+            )
+          }
+        </div>
+        <div class="mdx__intro">
+          <p class="eyebrow"><b>{label(d.platform)}</b> · {label(d.os)}</p>
+          <h1 class="display mdx__name">{d.name}</h1>
+          <div class="mdx__badges">
+            <Difficulty level={d.difficulty} />
+            {
+              d.machineState === 'starting-point' ? (
+                <span class:list={['own', { on: d.rootOwned || d.userOwned }]}>Solved</span>
+              ) : (
+                <>
+                  <span class:list={['own', { on: d.userOwned }]}>User {d.userOwned ? 'owned' : '—'}</span>
+                  <span class:list={['own', { on: d.rootOwned }]}>{priv} {d.rootOwned ? 'owned' : '—'}</span>
+                </>
+              )
+            }
+          </div>
+          {d.summary && <p class="lede">{d.summary}</p>}
+          <div class="mdx__cta" data-pagefind-ignore>
+            {
+              d.machineState === 'active' ? (
+                <span class="btn" aria-disabled="true">
+                  Writeup withheld — machine is active
+                </span>
+              ) : null
+            }
+            {
+              d.officialUrl && (
+                <a class="btn" href={d.officialUrl} rel="noopener noreferrer">
+                  Official page <ArrowUpRight aria-hidden="true" />
+                </a>
+              )
+            }
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap mdx__body">
+      <DemoNotice demo={d.demo} draft={d.draft} />
+      <dl class="meta-grid">
+        {
+          facts.map((f) => (
+            <div>
+              <dt>{f.k}</dt>
+              <dd>{f.v}</dd>
+            </div>
+          ))
+        }
+      </dl>
+
+      <section class="mdx__notes" aria-labelledby="ov-h">
+        <h2 id="ov-h" class="eyebrow"><b>■</b> Overview</h2>
+        <div class="prose">
+          <Content />
+        </div>
+      </section>
+
+      <div class="mdx__cols">
+        <section aria-labelledby="tech-h">
+          <h2 id="tech-h" class="eyebrow"><b>■</b> Techniques learned</h2>
+          {
+            d.techniques.length ? (
+              <ol class="mdx__tech">
+                {d.techniques.map((t, i) => (
+                  <li>
+                    <span class="mono accent">{String(i + 1).padStart(2, '0')}</span> {t}
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p class="muted">Not recorded yet.</p>
+            )
+          }
+        </section>
+        <section aria-labelledby="tools-h">
+          <h2 id="tools-h" class="eyebrow"><b>■</b> Tools</h2>
+          {d.tools.length ? <p class="tags">{d.tools.map((t) => <span class="tag tag--plain">{t}</span>)}</p> : <p class="muted">—</p>}
+          {
+            d.tags.length > 0 && (
+              <>
+                <h2 class="eyebrow mdx__sub">
+                  <b>■</b> Tags
+                </h2>
+                <p class="tags">
+                  {d.tags.map((t) => (
+                    <a class="tag" href={href.tag(t)}>
+                      {t}
+                    </a>
+                  ))}
+                </p>
+              </>
+            )
+          }
+        </section>
+      </div>
+
+      {
+        Solution && writeup && (
+          <section class="mdx__solution" aria-labelledby="sol-h">
+            <div class="mdx__solhead">
+              <h2 id="sol-h" class="eyebrow"><b>■</b> My solution</h2>
+              <p class="mono muted">{fmtDate(writeup.data.pubDate)}</p>
+            </div>
+            <div class="prose">
+              <Solution />
+            </div>
+            {
+              writeup.data.references.length > 0 && (
+                <div class="mdx__refs">
+                  <h3 class="eyebrow"><b>■</b> References</h3>
+                  <ul>
+                    {writeup.data.references.map((r) => (
+                      <li>
+                        <a class="link" href={r.url} rel="noopener noreferrer">{r.title}</a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )
+            }
+          </section>
+        )
+      }
+
+      {
+        clips.length > 0 && (
+          <section aria-labelledby="media-h">
+            <h2 id="media-h" class="eyebrow">
+              <b>■</b> Related media
+            </h2>
+            <ul class="mdx__media">
+              {clips.map((c) => (
+                <li>
+                  <a href={`/media/#${c.id}`} class="link">
+                    <Play size={14} aria-hidden="true" /> {c.data.title}
+                  </a>
+                  <span class="mono muted">{c.data.duration}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      <div data-pagefind-ignore>
+      </div>
+
+      {
+        similar.length > 0 && (
+          <section aria-labelledby="sim-h" data-pagefind-ignore>
+            <h2 id="sim-h" class="eyebrow mdx__simh">
+              <b>■</b> Similar machines
+            </h2>
+            <EntryList
+              entries={similar.map((m) => ({
+                kind: `${label(m.data.os)} · ${label(m.data.difficulty)}`,
+                title: m.data.name,
+                url: href.machine(m.id),
+                date: m.data.completed,
+                description: m.data.summary,
+                demo: m.data.demo,
+              }))}
+            />
+          </section>
+        )
+      }
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .mdx__head {
+    padding-top: clamp(2rem, 1rem + 4vw, 4.5rem);
+  }
+  .mdx__crumbs {
+    display: flex;
+    gap: 0.5rem;
+    font-size: var(--fs-2xs);
+    color: var(--text-3);
+  }
+  .mdx__crumbs a:hover {
+    color: var(--text);
+  }
+  .mdx__crumbs [aria-current] {
+    color: var(--text-2);
+  }
+  .mdx__grid {
+    display: grid;
+    gap: var(--s-7);
+    margin-top: var(--s-7);
+    align-items: center;
+  }
+  @media (min-width: 900px) {
+    .mdx__grid {
+      grid-template-columns: minmax(280px, 420px) minmax(0, 1fr);
+      gap: clamp(3rem, 6vw, 6rem);
+    }
+  }
+  .mdx__art {
+    max-width: 420px;
+    width: 100%;
+  }
+  .mdx__art :global(img) {
+    border: 1px solid var(--line);
+    border-radius: var(--r-2);
+  }
+  .mdx__name {
+    margin-top: var(--s-3);
+    overflow-wrap: anywhere;
+  }
+  .mdx__badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3) var(--s-4);
+    margin: var(--s-5) 0;
+  }
+  .own {
+    font-family: var(--font-mono);
+    font-size: var(--fs-2xs);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 3px 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-1);
+    color: var(--text-3);
+  }
+  .own.on {
+    border-color: rgb(52 211 153 / 0.4);
+    color: var(--ok);
+  }
+  .mdx__cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-6);
+  }
+  .mdx__cta [aria-disabled] {
+    color: var(--text-3);
+    cursor: not-allowed;
+  }
+  .mdx__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-8);
+    margin-top: var(--s-8);
+  }
+  .mdx__cols {
+    display: grid;
+    gap: var(--s-7);
+  }
+  @media (min-width: 900px) {
+    .mdx__cols {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .mdx__cols .eyebrow,
+  .mdx__notes .eyebrow,
+  .mdx__simh {
+    margin-bottom: var(--s-4);
+  }
+  .mdx__logo {
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--line);
+    border-radius: var(--r-2);
+    background: radial-gradient(circle at 50% 42%, rgb(167 139 250 / 0.16), transparent 62%), var(--bg-2);
+  }
+  .mdx__logo :global(img) {
+    width: 66%;
+    height: auto;
+    border: 0;
+    border-radius: 50%;
+    filter: drop-shadow(0 18px 40px rgb(0 0 0 / 0.5));
+  }
+  .mdx__solution {
+    border-top: 1px solid var(--line);
+    padding-top: var(--s-7);
+  }
+  .mdx__solhead {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-4);
+    margin-bottom: var(--s-6);
+  }
+  .mdx__solution .prose {
+    max-width: 80ch;
+  }
+  .mdx__refs {
+    margin-top: var(--s-7);
+  }
+  .mdx__refs ul {
+    margin-top: var(--s-3);
+    padding-left: 1.1rem;
+    display: grid;
+    gap: 0.4rem;
+  }
+  .mdx__sub {
+    margin-top: var(--s-6);
+  }
+  .mdx__tech {
+    list-style: none;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .mdx__tech li {
+    display: flex;
+    gap: var(--s-4);
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .mdx__media {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--s-3);
+    margin-top: var(--s-4);
+  }
+  .mdx__media li {
+    display: flex;
+    gap: var(--s-4);
+    align-items: center;
+  }
+  .mdx__media a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+</style>

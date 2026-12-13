@@ -1,0 +1,111 @@
+---
+import type { MarkdownHeading } from 'astro';
+interface Props {
+  headings: MarkdownHeading[];
+  mobile?: boolean;
+}
+const { headings, mobile = false } = Astro.props;
+const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+{
+  items.length > 1 &&
+    (mobile ? (
+      <details class="toc-m">
+        <summary>
+          <span class="eyebrow">On this page</span>
+          <span class="mono muted">{items.filter((h) => h.depth === 2).length} sections</span>
+        </summary>
+        <ol>
+          {items.map((h) => (
+            <li class:list={[`d${h.depth}`]}>
+              <a href={`#${h.slug}`}>{h.text}</a>
+            </li>
+          ))}
+        </ol>
+      </details>
+    ) : (
+      <nav class="toc" aria-label="Table of contents" data-toc>
+        <p class="eyebrow">On this page</p>
+        <ol>
+          {items.map((h) => (
+            <li class:list={[`d${h.depth}`]}>
+              <a href={`#${h.slug}`}>{h.text}</a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    ))
+}
+
+<style>
+  .toc ol,
+  .toc-m ol {
+    list-style: none;
+    padding: 0;
+  }
+  .toc .eyebrow {
+    margin-bottom: var(--s-4);
+  }
+  .toc ol {
+    border-left: 1px solid var(--line);
+  }
+  .toc li a {
+    position: relative;
+    display: block;
+    padding: 0.32rem 0 0.32rem 1rem;
+    font-size: var(--fs-sm);
+    line-height: 1.4;
+    color: var(--text-3);
+    transition: color var(--t-fast);
+  }
+  .toc li.d3 a {
+    padding-left: 1.9rem;
+    font-size: var(--fs-xs);
+  }
+  .toc li a:hover {
+    color: var(--text);
+  }
+  .toc li a[aria-current]::before {
+    content: '';
+    position: absolute;
+    left: -1px;
+    top: 0.3rem;
+    bottom: 0.3rem;
+    width: 1px;
+    background: var(--accent);
+  }
+  .toc li a[aria-current] {
+    color: var(--text);
+  }
+  .toc-m {
+    border: 1px solid var(--line);
+    border-radius: var(--r-2);
+    background: var(--surface);
+  }
+  .toc-m summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 1rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  .toc-m summary::-webkit-details-marker {
+    display: none;
+  }
+  .toc-m ol {
+    padding: 0 1rem 1rem;
+  }
+  .toc-m a {
+    display: block;
+    padding: 0.4rem 0;
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+  }
+  .toc-m li.d3 a {
+    padding-left: 1rem;
+    color: var(--text-3);
+  }
+</style>

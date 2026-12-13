@@ -1,0 +1,422 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import Wordmark from '../../components/Wordmark.astro';
+import SocialIcon from '../../components/SocialIcon.astro';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import { identity, links, profile, currentFocus } from '../../site.config';
+import { socials } from '../../lib/socials';
+import { getTagIndex, getCerts, label, fmtDate } from '../../lib/content';
+
+const [tagIndex, certs] = await Promise.all([getTagIndex(), getCerts()]);
+// Skills are evidenced by real content carrying the configured tags.
+const skills = profile.skills.map((s) => {
+  const seen = new Set<string>();
+  const evidence = s.tags.flatMap((t) => tagIndex.get(t) ?? []).filter((e) => !seen.has(e.url) && seen.add(e.url));
+  return { ...s, evidence };
+});
+const social = socials();
+const sections = [
+  { id: 'intro', label: 'Introduction' },
+  ...(profile.education.length ? [{ id: 'education', label: 'Education' }] : []),
+  { id: 'skills', label: 'Skills & evidence' },
+  ...(certs.length ? [{ id: 'certs', label: 'Certifications' }] : []),
+  { id: 'focus', label: 'Learning & goals' },
+  { id: 'contact', label: 'Contact' },
+];
+---
+
+<BaseLayout title="About" description={`${identity.displayName} — ${identity.role}. Background, skills evidenced by published work, certifications and contact.`} ogType="profile" searchable searchType="Page">
+  <PageHead index="08" label="Profile" title={identity.displayName} lede={identity.role}>
+    <Fragment slot="aside">
+      {
+        identity.availability.show && (
+          <span class="chip">
+            <span class="dot dot--live" aria-hidden="true" />
+            {identity.availability.label}
+          </span>
+        )
+      }
+      {identity.location && <p class="mono muted">{identity.location}</p>}
+      {
+        links.cv && (
+          <a class="btn btn--invert" href={links.cv} download data-magnetic>
+            <SocialIcon name="cv" size={15} /> CV English
+          </a>
+        )
+      }
+      {
+        links.cvTr && (
+          <a class="btn btn--invert" href={links.cvTr} hreflang="tr" download data-magnetic>
+            <SocialIcon name="cv" size={15} /> CV Turkish
+          </a>
+        )
+      }
+    </Fragment>
+  </PageHead>
+
+  <div class="wrap section ab">
+    <aside class="ab__side" data-pagefind-ignore>
+      <div class="ab__sticky">
+        <div class="ab__portrait">
+          {identity.photo ? <img src={identity.photo} alt={`Portrait of ${identity.displayName}`} width="480" height="600" loading="lazy" /> : <div class="ab__mono" aria-hidden="true"><Wordmark size="lg" showText={false} /></div>}
+        </div>
+        <nav aria-label="On this page" class="ab__toc">
+          <ol>{sections.map((s, i) => <li><a href={`#${s.id}`}><span class="mono">{String(i + 1).padStart(2, '0')}</span>{s.label}</a></li>)}</ol>
+        </nav>
+      </div>
+    </aside>
+
+    <div class="ab__main">
+      <section id="intro" class="ab__sec">
+        <h2 class="eyebrow"><b>01</b> Introduction</h2>
+        <div class="ab__bio">{identity.bio.map((p) => <p>{p}</p>)}</div>
+        {
+          profile.interests.length > 0 && (
+            <>
+              <h3 class="ab__h3">Interests</h3>
+              <ul class="ab__list">{profile.interests.map((i) => <li>{i}</li>)}</ul>
+            </>
+          )
+        }
+      </section>
+
+      {
+        profile.education.length > 0 && (
+          <section id="education" class="ab__sec">
+            <h2 class="eyebrow"><b>■</b> Education</h2>
+            <ul class="ab__rows">
+              {profile.education.map((e) => (
+                <li>
+                  <span class="ab__rt">{e.title}</span>
+                  <span class="dim">{e.org}</span>
+                  <span class="mono muted">{e.period}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      <section id="skills" class="ab__sec">
+        <h2 class="eyebrow"><b>■</b> Skills &amp; evidence</h2>
+        <p class="dim ab__note">No percentages. Each area links to the published work that demonstrates it.</p>
+        <ul class="ab__skills">
+          {
+            skills.map((s) => (
+              <li>
+                <div class="ab__sk-h">
+                  <span class="ab__rt">{s.area}</span>
+                  <span class="mono muted">{s.evidence.length} {s.evidence.length === 1 ? 'entry' : 'entries'}</span>
+                </div>
+                {s.evidence.length ? (
+                  <ul class="ab__ev">
+                    {s.evidence.slice(0, 4).map((e) => (
+                      <li>
+                        <a href={e.url} class="link">{e.title}</a>
+                        <span class="mono muted">{e.kind}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p class="muted ab__none">Evidence will appear as work tagged {s.tags.map((t) => `#${t}`).join(', ')} is published.</p>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      {
+        certs.length > 0 && (
+          <section id="certs" class="ab__sec">
+            <h2 class="eyebrow"><b>■</b> Certifications</h2>
+            <ul class="ab__rows">
+              {certs.map((c) => (
+                <li>
+                  <span class="ab__rt">
+                    {c.data.credentialUrl ? <a class="link" href={c.data.credentialUrl} rel="noopener noreferrer">{c.data.name}</a> : c.data.name}
+                    {c.data.demo && <span class="demo-flag">demo</span>}
+                  </span>
+                  <span class="dim">{c.data.issuer}</span>
+                  <span class="mono muted">{c.data.status === 'earned' ? fmtDate(c.data.date, 'month') : label(c.data.status)}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      <section id="focus" class="ab__sec">
+        <h2 class="eyebrow"><b>■</b> Learning &amp; goals</h2>
+        <dl class="ab__focus">
+          {currentFocus.items.map((it) => <div><dt class="mono">{it.label}</dt><dd>{it.value}</dd></div>)}
+        </dl>
+        {
+          profile.goals.length > 0 && (
+            <>
+              <h3 class="ab__h3">Professional goals</h3>
+              <ul class="ab__list">{profile.goals.map((g) => <li>{g}</li>)}</ul>
+            </>
+          )
+        }
+      </section>
+
+      <section id="contact" class="ab__sec">
+        <h2 class="eyebrow"><b>■</b> Contact</h2>
+        {
+          links.email ? (
+            <a class="h2 link ab__mail" href={`mailto:${links.email}`}>{links.email}</a>
+          ) : (
+            <p class="dim">Reach out through any of the profiles below.</p>
+          )
+        }
+        {
+          social.length > 0 ? (
+            <ul class="ab__social">
+              {social.map((s) => (
+                <li>
+                  <a href={s.href} rel="noopener noreferrer me">
+                    <SocialIcon name={s.key} size={16} /> {s.label} <ArrowUpRight size={14} aria-hidden="true" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="muted ab__none">Profiles appear here once added to <code>src/site.config.ts</code>.</p>
+          )
+        }
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .ab {
+    display: grid;
+    gap: var(--s-7);
+  }
+  @media (min-width: 1000px) {
+    .ab {
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: clamp(3rem, 7vw, 8rem);
+    }
+  }
+  .ab__sticky {
+    position: sticky;
+    top: calc(var(--header-h) + 2rem);
+    display: grid;
+    gap: var(--s-6);
+  }
+  .ab__portrait {
+    max-width: 280px;
+    aspect-ratio: 4 / 5;
+    border: 1px solid var(--line);
+    border-radius: var(--r-2);
+    overflow: hidden;
+    background: var(--bg-2);
+  }
+  .ab__portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(0.2) contrast(1.05);
+  }
+  .ab__mono {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    background:
+      linear-gradient(to right, rgb(255 255 255 / 0.03) 1px, transparent 1px) 0 0 / 28px 28px,
+      linear-gradient(to bottom, rgb(255 255 255 / 0.03) 1px, transparent 1px) 0 0 / 28px 28px;
+  }
+  .ab__toc ol {
+    list-style: none;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .ab__toc a {
+    display: flex;
+    gap: var(--s-3);
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--line-soft);
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+  }
+  .ab__toc a:hover {
+    color: var(--text);
+  }
+  .ab__toc .mono {
+    color: var(--accent);
+  }
+  @media (max-width: 999px) {
+    .ab__toc {
+      display: none;
+    }
+    .ab__portrait {
+      max-width: 200px;
+    }
+  }
+  .ab__main {
+    display: grid;
+    gap: var(--s-9);
+    min-width: 0;
+  }
+  .ab__sec {
+    scroll-margin-top: calc(var(--header-h) + 1.5rem);
+  }
+  .ab__sec > .eyebrow {
+    display: flex;
+    padding-bottom: var(--s-4);
+    margin-bottom: var(--s-5);
+    border-bottom: 1px solid var(--line);
+  }
+  .ab__bio {
+    display: grid;
+    gap: 1em;
+    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+    line-height: 1.6;
+    color: var(--text);
+    max-width: 40em;
+  }
+  .ab__bio p + p {
+    color: var(--text-2);
+  }
+  .ab__h3 {
+    margin-top: var(--s-7);
+    margin-bottom: var(--s-3);
+    font-family: var(--font-display);
+    font-size: var(--fs-lg);
+  }
+  .ab__list {
+    padding-left: 1.2rem;
+    display: grid;
+    gap: 0.4rem;
+    color: var(--text-2);
+  }
+  .ab__list li::marker {
+    color: var(--accent);
+  }
+  .ab__note {
+    margin-bottom: var(--s-5);
+    font-size: var(--fs-sm);
+  }
+  .ab__rows {
+    list-style: none;
+    padding: 0;
+  }
+  .ab__rows li {
+    display: grid;
+    gap: 0.25rem var(--s-5);
+    padding: var(--s-4) 0;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  @media (min-width: 760px) {
+    .ab__rows li {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+      align-items: baseline;
+    }
+  }
+  .ab__rt {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+    flex-wrap: wrap;
+    color: var(--text);
+    font-weight: 500;
+  }
+  .ab__skills {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    border-top: 1px solid var(--line);
+  }
+  @media (min-width: 760px) {
+    .ab__skills {
+      grid-template-columns: 1fr 1fr;
+      column-gap: var(--s-6);
+    }
+  }
+  .ab__skills > li {
+    padding: var(--s-5) 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .ab__sk-h {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--s-3);
+    margin-bottom: var(--s-3);
+  }
+  .ab__sk-h .mono {
+    font-size: var(--fs-2xs);
+  }
+  .ab__ev {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.35rem;
+    font-size: var(--fs-sm);
+  }
+  .ab__ev li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-3);
+  }
+  .ab__ev .mono {
+    font-size: var(--fs-2xs);
+    white-space: nowrap;
+  }
+  .ab__none {
+    font-size: var(--fs-sm);
+  }
+  .ab__none code {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+  }
+  .ab__focus {
+    display: grid;
+    border-top: 1px solid var(--line);
+  }
+  .ab__focus > div {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    gap: var(--s-4);
+    padding: var(--s-4) 0;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .ab__focus dt {
+    color: var(--accent);
+    text-transform: uppercase;
+    font-size: var(--fs-2xs);
+    letter-spacing: var(--track-caps);
+    padding-top: 3px;
+  }
+  .ab__mail {
+    display: inline-block;
+    overflow-wrap: anywhere;
+  }
+  .ab__social {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-5);
+  }
+  .ab__social a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--r-2);
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+  }
+  .ab__social a:hover {
+    border-color: var(--accent-line);
+    color: var(--text);
+  }
+</style>

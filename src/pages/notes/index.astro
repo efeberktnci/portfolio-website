@@ -1,0 +1,235 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import NotesNav from '../../components/NotesNav.astro';
+import { getNotes, buildNoteTree, href, fmtDate, isoDate } from '../../lib/content';
+
+const notes = await getNotes();
+const tree = buildNoteTree(notes);
+const recent = [...notes].sort((a, b) => (b.data.updatedDate ?? b.data.pubDate).valueOf() - (a.data.updatedDate ?? a.data.pubDate).valueOf()).slice(0, 4);
+---
+
+<BaseLayout title="Notes" description="A personal cybersecurity knowledge base: Linux, Windows, Active Directory, web security, networking, tooling and more.">
+  <PageHead
+    index="04"
+    label="Knowledge base"
+    title="Notes"
+    lede="A working wiki — short, cross-referenced notes on techniques, tools and concepts. Written for future me, published in case they help you."
+  >
+    <Fragment slot="aside">
+      <p class="mono muted">{notes.length} notes · {tree.length} categories</p>
+    </Fragment>
+  </PageHead>
+
+  <div class="wrap section kb">
+    {
+      notes.length ? (
+        <>
+          <aside class="kb__side">
+            <div class="kb__sticky">
+              <label class="kb__filter">
+                <span class="sr-only">Filter notes</span>
+                <input type="search" placeholder="Filter notes…" data-kb-filter autocomplete="off" />
+              </label>
+              <NotesNav tree={tree} anchors />
+            </div>
+          </aside>
+          <div class="kb__main">
+            <section class="kb__recent" aria-labelledby="kb-recent">
+              <h2 id="kb-recent" class="eyebrow">
+                <b>■</b> Recently updated
+              </h2>
+              <ul>
+                {recent.map((n) => (
+                  <li>
+                    <a href={href.note(n.id)}>
+                      <span class="h3">{n.data.title}</span>
+                      <time class="mono muted" datetime={isoDate(n.data.updatedDate ?? n.data.pubDate)}>
+                        {fmtDate(n.data.updatedDate ?? n.data.pubDate)}
+                      </time>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            {tree.map((c) => (
+              <section class="kb__cat" id={`cat-${c.category}`} aria-labelledby={`h-${c.category}`} data-kb-cat>
+                <h2 id={`h-${c.category}`} class="h3 kb__cat-h">
+                  {c.label}
+                  <span class="count">{c.notes.length + [...c.sub.values()].reduce((s, l) => s + l.length, 0)}</span>
+                </h2>
+                <ul class="kb__list">
+                  {[...c.notes, ...[...c.sub.values()].flat()].map((n) => (
+                    <li data-kb-item data-text={`${n.data.title} ${n.data.description ?? ''} ${n.data.tags.join(' ')}`.toLowerCase()}>
+                      <a href={href.note(n.id)}>
+                        <span class="kb__t">
+                          {n.data.title}
+                          {n.data.demo && <span class="demo-flag">demo</span>}
+                          {n.data.draft && <span class="demo-flag draft-flag">draft</span>}
+                        </span>
+                        {n.data.description && <span class="kb__d">{n.data.description}</span>}
+                        <span class="kb__tags mono">{n.data.tags.map((t) => `#${t}`).join('  ')}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+            <p class="empty" data-kb-empty hidden>
+              No notes match that filter.
+            </p>
+          </div>
+        </>
+      ) : (
+        <div class="empty">
+          <p class="empty__title">The knowledge base is empty.</p>
+          <p>
+            Add a note with <code>npm run new:note</code>. Put it in a category folder, e.g. <code>src/content/notes/linux/</code>.
+          </p>
+        </div>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .kb {
+    display: grid;
+    gap: var(--s-7);
+  }
+  @media (min-width: 960px) {
+    .kb {
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: clamp(3rem, 6vw, 6rem);
+    }
+  }
+  .kb__sticky {
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+    display: grid;
+    gap: var(--s-5);
+  }
+  .kb__filter input {
+    width: 100%;
+    height: 42px;
+    padding: 0 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: var(--r-2);
+    background: var(--bg-2);
+    font-size: var(--fs-sm);
+  }
+  .kb__filter input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  @media (max-width: 959px) {
+    .kb__side :global(.nn) {
+      display: none;
+    }
+  }
+  .kb__main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-8);
+    min-width: 0;
+  }
+  .kb__recent .eyebrow {
+    margin-bottom: var(--s-4);
+  }
+  .kb__recent ul {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    border-top: 1px solid var(--line);
+    border-left: 1px solid var(--line);
+  }
+  @media (min-width: 700px) {
+    .kb__recent ul {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  .kb__recent li {
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .kb__recent a {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--s-4);
+    min-height: 120px;
+    height: 100%;
+    padding: var(--s-5);
+    transition: background var(--t-fast);
+  }
+  .kb__recent a:hover {
+    background: var(--surface);
+  }
+  .kb__recent time {
+    font-size: var(--fs-2xs);
+  }
+  .kb__cat-h {
+    padding-bottom: var(--s-4);
+    border-bottom: 1px solid var(--line);
+    scroll-margin-top: calc(var(--header-h) + 1.5rem);
+  }
+  .kb__list {
+    list-style: none;
+    padding: 0;
+  }
+  .kb__list li {
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .kb__list a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.3rem;
+    padding: var(--s-4) 0;
+  }
+  .kb__list a > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  @media (min-width: 760px) {
+    .kb__list a {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr) auto;
+      align-items: baseline;
+      gap: var(--s-5);
+    }
+  }
+  .kb__t {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    color: var(--text);
+    font-weight: 500;
+    transition: color var(--t-fast);
+  }
+  .kb__list a:hover .kb__t {
+    color: var(--accent-strong);
+  }
+  .kb__d {
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+  }
+  .kb__tags {
+    font-size: var(--fs-2xs);
+    color: var(--text-3);
+    overflow-wrap: anywhere;
+  }
+</style>
+
+<script>
+  const input = document.querySelector<HTMLInputElement>('[data-kb-filter]');
+  const items = [...document.querySelectorAll<HTMLElement>('[data-kb-item]')];
+  const cats = [...document.querySelectorAll<HTMLElement>('[data-kb-cat]')];
+  const empty = document.querySelector<HTMLElement>('[data-kb-empty]');
+  input?.addEventListener('input', () => {
+    const q = input.value.trim().toLowerCase();
+    items.forEach((li) => (li.hidden = !!q && !q.split(/\s+/).every((w) => li.dataset.text!.includes(w))));
+    cats.forEach((c) => (c.hidden = !c.querySelector('[data-kb-item]:not([hidden])')));
+    if (empty) empty.hidden = items.some((i) => !i.hidden);
+  });
+</script>

@@ -1,0 +1,124 @@
+---
+/** Knowledge-base sidebar: categories → (sub-folders) → notes. */
+import { href, type NoteTree } from '../lib/content';
+interface Props {
+  tree: NoteTree;
+  current?: string;
+  /** On the index page categories link to on-page anchors. */
+  anchors?: boolean;
+}
+const { tree, current, anchors = false } = Astro.props;
+---
+
+<nav class="nn" aria-label="Knowledge base">
+  <p class="eyebrow">Categories</p>
+  <ul>
+    {
+      tree.map((c) => {
+        const total = c.notes.length + [...c.sub.values()].reduce((s, l) => s + l.length, 0);
+        const open = !anchors && (c.notes.some((n) => n.id === current) || [...c.sub.values()].some((l) => l.some((n) => n.id === current)));
+        return (
+          <li>
+            {anchors ? (
+              <a class="nn__cat" href={`#cat-${c.category}`}>
+                {c.label}
+                <span class="count">{total}</span>
+              </a>
+            ) : (
+              <details class="nn__group" open={open}>
+                <summary class="nn__cat">
+                  {c.label}
+                  <span class="count">{total}</span>
+                </summary>
+                <ul class="nn__notes">
+                  {c.notes.map((n) => (
+                    <li>
+                      <a href={href.note(n.id)} aria-current={n.id === current ? 'page' : undefined}>
+                        {n.data.title}
+                      </a>
+                    </li>
+                  ))}
+                  {[...c.sub.entries()].map(([sub, list]) => (
+                    <li class="nn__sub">
+                      <span class="mono">{sub}</span>
+                      <ul class="nn__notes">
+                        {list.map((n) => (
+                          <li>
+                            <a href={href.note(n.id)} aria-current={n.id === current ? 'page' : undefined}>
+                              {n.data.title}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </li>
+        );
+      })
+    }
+  </ul>
+</nav>
+
+<style>
+  .nn ul {
+    list-style: none;
+    padding: 0;
+  }
+  .nn .eyebrow {
+    margin-bottom: var(--s-3);
+  }
+  .nn__cat {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 0.45rem 0;
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+    cursor: pointer;
+    list-style: none;
+    transition: color var(--t-fast);
+  }
+  .nn__cat::-webkit-details-marker {
+    display: none;
+  }
+  .nn__cat:hover {
+    color: var(--text);
+  }
+  details[open] > .nn__cat {
+    color: var(--text);
+  }
+  .nn__notes {
+    margin: 0.15rem 0 0.6rem;
+    border-left: 1px solid var(--line);
+  }
+  .nn__notes a {
+    display: block;
+    padding: 0.28rem 0 0.28rem 0.85rem;
+    font-size: var(--fs-xs);
+    line-height: 1.45;
+    color: var(--text-3);
+    transition: color var(--t-fast);
+  }
+  .nn__notes a:hover {
+    color: var(--text);
+  }
+  .nn__notes a[aria-current='page'] {
+    color: var(--accent-strong);
+    box-shadow: inset 1px 0 0 var(--accent);
+    margin-left: -1px;
+  }
+  .nn__sub > span {
+    display: block;
+    padding: 0.4rem 0 0.1rem 0.85rem;
+    font-size: var(--fs-2xs);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-3);
+  }
+  .nn__sub .nn__notes {
+    margin-left: 0.85rem;
+  }
+</style>

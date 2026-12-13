@@ -1,0 +1,109 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   DESIGN TOKENS — the only place raw colour, type and spacing values live.
+   See DESIGN.md for the reasoning behind each choice.
+   ───────────────────────────────────────────────────────────────────────── */
+:root {
+  color-scheme: dark;
+
+  /* Surfaces — near-black with a faint blue-violet cast, never pure #000 */
+  --bg: #08080b;
+  --bg-2: #0d0d12;
+  --surface: #101016;
+  --surface-2: #15151d;
+  --surface-3: #1b1b25;
+
+  /* Lines */
+  --line: #24242e;
+  --line-soft: #1a1a22;
+  --line-strong: #34343f;
+
+  /* Text */
+  --text: #f4f4f5;
+  --text-2: #b4b4bd; /* a touch lighter than zinc-400 for AA on --surface-2 */
+  --text-3: #85858f; /* muted — 4.9:1 on --bg, metadata only */
+
+  /* Signature accent — used sparingly: markers, focus, active states */
+  --accent: #a78bfa;
+  --accent-strong: #c4b5fd;
+  --accent-deep: #7c3aed;
+  --accent-wash: rgb(167 139 250 / 0.08);
+  --accent-line: rgb(167 139 250 / 0.32);
+
+  /* Semantic */
+  --ok: #34d399;
+  --warn: #f5b454;
+  --danger: #f87171;
+  --info: #7dd3fc;
+
+  /* Difficulty scale — distinguishable without colour (bars + label) */
+  --d-easy: #34d399;
+  --d-medium: #f5b454;
+  --d-hard: #fb7185;
+  --d-insane: #c084fc;
+
+  /* Type */
+  --font-display: 'Space Grotesk Variable', 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+
+  --fs-2xs: 0.6875rem;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-base: 1rem;
+  --fs-md: 1.0625rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: clamp(1.375rem, 1.1rem + 0.9vw, 1.75rem);
+  --fs-2xl: clamp(1.75rem, 1.2rem + 1.9vw, 2.625rem);
+  --fs-3xl: clamp(2.25rem, 1.4rem + 3.4vw, 4rem);
+  --fs-display: clamp(2.2rem, 0.9rem + 4.6vw, 5.25rem);
+
+  --lh-tight: 1.04;
+  --lh-snug: 1.22;
+  --lh-body: 1.7;
+
+  --track-display: -0.035em;
+  --track-tight: -0.02em;
+  --track-mono: 0.04em;
+  --track-caps: 0.14em;
+
+  /* Spacing — 4px base, named by use */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4rem;
+  --s-9: 6rem;
+  --s-10: 8rem;
+  --section: clamp(4.5rem, 3rem + 6vw, 9rem);
+
+  /* Layout */
+  --wrap: 1320px;
+  --gutter: clamp(1.125rem, 0.6rem + 2.4vw, 3rem);
+  --measure: 68ch;
+  --header-h: 84px;
+
+  /* Shape — deliberately small radii */
+  --r-1: 2px;
+  --r-2: 4px;
+  --r-3: 8px;
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --t-fast: 140ms;
+  --t-med: 260ms;
+  --t-slow: 600ms;
+
+  --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-fast: 0ms;
+    --t-med: 0ms;
+    --t-slow: 0ms;
+  }
+}

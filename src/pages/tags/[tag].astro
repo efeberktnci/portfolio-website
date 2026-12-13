@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import EntryList from '../../components/EntryList.astro';
+import { getTagIndex, type TaggedItem } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const index = await getTagIndex();
+  return [...index.entries()].map(([tag, items]) => ({ params: { tag }, props: { items } }));
+}
+const { tag } = Astro.params;
+const { items } = Astro.props as { items: TaggedItem[] };
+---
+
+<BaseLayout title={`#${tag}`} description={`Machines, writeups, notes, projects and research tagged “${tag}”.`}>
+  <PageHead index="#" label="Tag" title={`#${tag}`} lede={`${items.length} ${items.length === 1 ? 'entry' : 'entries'} across the archive.`}>
+    <Fragment slot="aside"><a class="arrow-link" href="/tags/">All tags</a></Fragment>
+  </PageHead>
+  <div class="wrap section">
+    <EntryList entries={items.map((i) => ({ ...i }))} />
+  </div>
+</BaseLayout>

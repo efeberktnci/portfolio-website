@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import YearArchive from '../../components/YearArchive.astro';
+import { getResearch, href, readingTime, label } from '../../lib/content';
+
+const research = await getResearch();
+const entries = research.map((r) => ({
+  kind: label(r.data.kind),
+  title: r.data.title,
+  url: href.research(r.id),
+  date: r.data.pubDate,
+  description: r.data.description,
+  meta: `${readingTime(r.body)} min`,
+  demo: r.data.demo,
+  draft: r.data.draft,
+}));
+const kinds = [...new Set(research.map((r) => r.data.kind))];
+---
+
+<BaseLayout title="Research" description="Original investigations, experiments, tool comparisons and defensive analysis — longer-form security research.">
+  <PageHead
+    index="05"
+    label="Research"
+    title="Research"
+    lede="Original investigations: experiments run under controlled conditions, tool comparisons, defensive analysis and — when publication is authorized — disclosure reports."
+  >
+    <Fragment slot="aside">
+      <p class="mono muted">{research.length} articles</p>
+      {kinds.length > 0 && <p class="tag-cloud">{kinds.map((k) => <span class="tag tag--plain">{label(k)}</span>)}</p>}
+    </Fragment>
+  </PageHead>
+  <div class="wrap section">
+    {
+      entries.length ? (
+        <YearArchive entries={entries} />
+      ) : (
+        <div class="empty">
+          <p class="empty__title">No research published yet.</p>
+          <p>
+            Start an investigation with <code>npm run new:research</code>.
+          </p>
+        </div>
+      )
+    }
+  </div>
+</BaseLayout>

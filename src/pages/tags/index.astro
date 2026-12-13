@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import { getTagIndex, href } from '../../lib/content';
+const index = await getTagIndex();
+const max = Math.max(1, ...[...index.values()].map((l) => l.length));
+---
+
+<BaseLayout title="Tags" description="Every technique, tool and topic across machines, writeups, notes, projects and research.">
+  <PageHead index="—" label="Index" title="Tags" lede="Every technique, tool and topic across the archive. Bigger means more entries." />
+  <div class="wrap section">
+    {
+      index.size ? (
+        <ul class="tg">
+          {[...index.entries()].map(([t, list]) => (
+            <li>
+              <a href={href.tag(t)} style={`--w:${0.85 + (list.length / max) * 0.9}`}>
+                <span class="tg__hash">#</span>
+                {t}
+                <span class="count">{list.length}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div class="empty">
+          <p class="empty__title">No tags yet.</p>
+          <p>Tags appear as soon as published content uses them.</p>
+        </div>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .tg {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3) var(--s-6);
+    align-items: baseline;
+  }
+  .tg a {
+    font-family: var(--font-display);
+    font-size: calc(var(--fs-lg) * var(--w));
+    color: var(--text-2);
+    transition: color var(--t-fast);
+  }
+  .tg a:hover {
+    color: var(--accent-strong);
+  }
+  .tg__hash {
+    color: var(--text-3);
+    margin-right: 1px;
+  }
+</style>

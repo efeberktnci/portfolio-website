@@ -1,0 +1,73 @@
+---
+/** Compact machine fact panel, shown beside a writeup. */
+import Sigil from './Sigil.astro';
+import Difficulty from './Difficulty.astro';
+import { href, label, fmtDate, type Machine } from '../lib/content';
+interface Props {
+  machine: Machine;
+  class?: string;
+}
+const { machine, class: cls } = Astro.props;
+const d = machine.data;
+---
+
+<a href={href.machine(machine.id)} class:list={['mp', cls]} aria-label={`Machine: ${d.name}`}>
+  <div class="mp__art">
+    <Sigil name={d.name} os={d.os} difficulty={d.difficulty} size={88} />
+  </div>
+  <div class="mp__body">
+    <p class="eyebrow">Machine</p>
+    <p class="mp__name">{d.name}</p>
+    <dl class="mp__facts mono">
+      <div><dt>Platform</dt><dd>{label(d.platform)}</dd></div>
+      <div><dt>OS</dt><dd>{label(d.os)}</dd></div>
+      <div><dt>Level</dt><dd><Difficulty level={d.difficulty} compact /></dd></div>
+      {d.completed && <div><dt>Done</dt><dd>{fmtDate(d.completed)}</dd></div>}
+    </dl>
+  </div>
+</a>
+
+<style>
+  .mp {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--s-4);
+    padding: var(--s-4);
+    border: 1px solid var(--line);
+    border-radius: var(--r-2);
+    background: var(--surface);
+    transition: border-color var(--t-fast);
+  }
+  .mp:hover {
+    border-color: var(--accent-line);
+  }
+  .mp__art {
+    width: 72px;
+  }
+  .mp__name {
+    margin-top: 4px;
+    font-family: var(--font-display);
+    font-size: var(--fs-lg);
+    color: var(--text);
+  }
+  .mp__facts {
+    display: grid;
+    gap: 3px;
+    margin-top: var(--s-3);
+    font-size: var(--fs-2xs);
+  }
+  .mp__facts div {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+  .mp__facts dt {
+    color: var(--text-3);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .mp__facts dd {
+    margin: 0;
+    color: var(--text-2);
+  }
+</style>

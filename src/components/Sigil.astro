@@ -1,0 +1,64 @@
+---
+/**
+ * Entry plate: the site's own viewfinder mark (the logo's two corner
+ * brackets) framing the entry's short name, finished with the logo's
+ * violet full stop — "Kestrel." — the same way the wordmark reads "tanci.".
+ * Tiny plates (list rows) fall back to the initial so they stay legible.
+ */
+interface Props {
+  name: string;
+  /** Optional explicit short name; defaults to the first word of `name`. */
+  short?: string;
+  /** Kept for API compatibility; the plate is the same for every OS. */
+  os?: string;
+  difficulty?: string;
+  size?: number;
+  class?: string;
+}
+const { name, short, size = 240, class: cls } = Astro.props;
+
+const firstWord = name.match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/u)?.[0] ?? name;
+const compact = size <= 64;
+const label = compact ? firstWord.charAt(0).toLocaleUpperCase('en') : (short ?? firstWord);
+// Fit the word between the brackets: ~0.6em per glyph in Space Grotesk.
+const fontSize = compact ? 64 : Math.min(30, Math.round(136 / ((label.length + 1) * 0.6)));
+---
+
+<svg class:list={['sigil', cls]} viewBox="0 0 200 200" width={size} height={size} aria-hidden="true">
+  <rect x="0.5" y="0.5" width="199" height="199" class="sigil__bg"></rect>
+  <path d="M46 84V46h38" class="sigil__bracket"></path>
+  <path d="M154 116v38h-38" class="sigil__bracket"></path>
+  <text x="100" y="101" class="sigil__name" style={`font-size:${fontSize}px`}>{label}<tspan class="sigil__dot">.</tspan></text>
+</svg>
+
+<style>
+  .sigil {
+    display: block;
+    width: 100%;
+    height: auto;
+    background:
+      radial-gradient(circle at 70% 28%, rgb(167 139 250 / 0.14), transparent 60%),
+      var(--bg-2);
+  }
+  .sigil__bg {
+    fill: none;
+    stroke: var(--line);
+  }
+  .sigil__bracket {
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 6;
+    stroke-linecap: square;
+  }
+  .sigil__name {
+    fill: var(--text);
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .sigil__dot {
+    fill: var(--accent);
+  }
+</style>
