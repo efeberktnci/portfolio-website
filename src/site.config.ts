@@ -46,7 +46,7 @@ export const identity = {
     "I'm building my skills in network security, application security and the defensive side through hands-on projects.",
   ],
   /** Path under /public, or '' for the typographic monogram fallback. */
-  photo: '',
+  photo: '/portrait.webp',
   location: '',
   /** Availability indicator. Set `show: false` to hide it everywhere. */
   availability: {
