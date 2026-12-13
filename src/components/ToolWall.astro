@@ -72,11 +72,19 @@ const t = pick(Astro.currentLocale);
       else img.addEventListener('load', run, { once: true });
     });
 
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // While the pointer is on the board only the hovered tile lights up.
+    let hovering = false;
+    grid.addEventListener('pointerenter', () => {
+      hovering = true;
+      tiles.forEach((el) => el.classList.remove('on'));
+    });
+    grid.addEventListener('pointerleave', () => {
+      hovering = false;
+    });
 
     setTimeout(() => {
       setInterval(() => {
-        if (document.hidden) return;
+        if (document.hidden || hovering) return;
         const off = tiles.filter((el) => !el.classList.contains('on'));
         const el = off[(Math.random() * off.length) | 0];
         if (!el) return;
@@ -85,7 +93,8 @@ const t = pick(Astro.currentLocale);
       }, 800);
     }, 1400);
 
-    if (matchMedia('(hover: hover)').matches) {
+    // Lighting is a colour fade, so it stays on with reduced motion; the tilt does not.
+    if (matchMedia('(hover: hover)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       addEventListener('pointermove', (e) => {
         grid.style.setProperty('--px', (e.clientX / innerWidth - 0.5).toFixed(3));
         grid.style.setProperty('--py', (e.clientY / innerHeight - 0.5).toFixed(3));
@@ -109,6 +118,7 @@ const t = pick(Astro.currentLocale);
     pointer-events: none;
   }
   .tw__grid {
+    pointer-events: auto;
     position: absolute;
     left: 50%;
     top: 50%;
