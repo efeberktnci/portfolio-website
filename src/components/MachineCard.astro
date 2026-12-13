@@ -184,4 +184,82 @@ const t = pick(lang);
   .mc__logo { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at 50% 50%, rgb(167 139 250 / 0.16), transparent 62%), var(--bg-2); }
   .mc__art .mc__logo :global(img) { width: auto; height: 70%; aspect-ratio: 1; object-fit: contain; border-radius: 50%; transition: transform 900ms var(--ease-out); }
   .mc:hover .mc__logo :global(img) { transform: scale(1.05); }
+
+  /* 3D hover: the card tilts toward the pointer and the machine logo lifts out of its box. */
+  .mc {
+    overflow: visible;
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition:
+      border-color var(--t-med) var(--ease),
+      transform 500ms var(--ease-out),
+      box-shadow 500ms var(--ease-out),
+      z-index 0s 700ms;
+  }
+  .mc:hover {
+    transition-delay: 0s;
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-10px) scale(1.045);
+    border-color: rgb(167 139 250 / 0.35);
+    box-shadow:
+      0 40px 70px -30px rgb(0 0 0 / 0.85),
+      0 20px 50px -30px rgb(124 58 237 / 0.45);
+    z-index: 2;
+  }
+  .mc__art,
+  .mc__logo {
+    overflow: visible;
+    border-radius: var(--r-2) var(--r-2) 0 0;
+  }
+  .mc__art .mc__logo :global(img) {
+    position: relative;
+    z-index: 1;
+    transition:
+      transform 700ms cubic-bezier(0.2, 1.4, 0.4, 1),
+      filter 700ms var(--ease-out);
+  }
+  .mc:hover .mc__logo :global(img) {
+    transform: translateY(-13%) scale(1.16);
+    filter: drop-shadow(0 26px 22px rgb(0 0 0 / 0.65)) drop-shadow(0 0 26px rgb(167 139 250 / 0.35));
+  }
+  .mc__logo::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 12%;
+    width: 46%;
+    height: 9%;
+    translate: -50% 0;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(0 0 0 / 0.7), transparent);
+    opacity: 0;
+    transform: scale(0.6);
+    transition:
+      opacity 600ms var(--ease-out),
+      transform 600ms var(--ease-out);
+  }
+  .mc:hover .mc__logo::after {
+    opacity: 1;
+    transform: scale(1);
+  }
 </style>
+
+<script>
+  function tilt() {
+    if (!matchMedia('(hover: hover)').matches) return;
+    document.querySelectorAll<HTMLElement>('.mc:not([data-tilt])').forEach((card) => {
+      card.dataset.tilt = '';
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        card.style.setProperty('--ry', (x * 14).toFixed(2) + 'deg');
+        card.style.setProperty('--rx', (-y * 12).toFixed(2) + 'deg');
+      });
+      card.addEventListener('pointerleave', () => {
+        card.style.removeProperty('--rx');
+        card.style.removeProperty('--ry');
+      });
+    });
+  }
+  tilt();
+  document.addEventListener('astro:page-load', tilt);
+</script>
