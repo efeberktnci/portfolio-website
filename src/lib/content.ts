@@ -313,7 +313,8 @@ export async function getStats() {
   ]);
   return {
     machines: machines.filter((m) => m.data.status === 'completed').length,
-    writeups: writeups.length,
+    // Machine writeups are counted under machines; this is the standalone archive.
+    writeups: writeups.filter((w) => !w.data.machine).length,
     projects: projects.length,
     notes: notes.length,
     research: research.length,

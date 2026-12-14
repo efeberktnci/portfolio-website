@@ -8,7 +8,7 @@ description: "Web sitesinin arkasında yazılabilir, S3 uyumlu bir bucket var: y
 
 ## Genel bakış
 
-Three, Hack The Box Starting Point'te Very Easy seviyesinde bir makine. Yol, web ve sanal host keşfini S3 uyumlu bir depolama servisiyle birleştiriyor. Yazılabilir bir bucket, web sitesi üzerinden bir PHP dosyası sunmaya izin veriyor; bu da web sunucusu hesabıyla komut çalıştırmayı ve laboratuvar bayrağının alınmasını sağlıyor.
+Three, Hack The Box Starting Point'te Çok kolay seviyesinde bir makine. Yol, web ve sanal host keşfini S3 uyumlu bir depolama servisiyle birleştiriyor. Yazılabilir bir bucket, web sitesi üzerinden bir PHP dosyası sunmaya izin veriyor; bu da web sunucusu hesabıyla komut çalıştırmayı ve laboratuvar bayrağının alınmasını sağlıyor.
 
 ## Amaç
 
