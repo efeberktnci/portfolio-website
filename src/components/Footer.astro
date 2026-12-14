@@ -57,17 +57,8 @@ const social = socials(Astro.currentLocale);
         }
       </div>
       <div>
-        <p class="ftr__h">{t('Subscribe', 'Takip et')}</p>
+        <p class="ftr__h">{t('Résumé', 'Özgeçmiş')}</p>
         <ul>
-          {
-            features.rss && (
-              <li>
-                <a href="/rss.xml">
-                  <SocialIcon name="rss" size={15} /> {t('RSS feed', 'RSS akışı')}
-                </a>
-              </li>
-            )
-          }
           {
             links.cv && (
               <li>

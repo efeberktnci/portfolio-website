@@ -19,7 +19,6 @@ const commands = [
   ...nav.map((n) => ({ group: go, title: n.label, url: page(n.href) })),
   { group: go, title: t('Journey', 'Yolculuk'), url: page('/journey/') },
   { group: go, title: t('All tags', 'Tüm etiketler'), url: page('/tags/') },
-  { group: go, title: t('RSS feed', 'RSS akışı'), url: '/rss.xml' },
   ...(links.cv ? [{ group: profile, title: t('CV English', 'CV (İngilizce)'), url: links.cv }] : []),
   ...(links.cvTr ? [{ group: profile, title: t('CV Turkish', 'CV (Türkçe)'), url: links.cvTr }] : []),
   ...socials(lang).map((s) => ({ group: profile, title: s.label, url: s.href })),
