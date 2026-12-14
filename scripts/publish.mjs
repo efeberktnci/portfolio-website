@@ -8,7 +8,7 @@
  *  4. checks internal links         (scripts/check-links.mjs)
  *  5. shows what will be committed and ASKS before committing & pushing
  *
- * Cloudflare Pages then rebuilds and deploys automatically from GitHub.
+ * Vercel then rebuilds and deploys automatically from GitHub.
  */
 import { spawnSync, execSync } from 'node:child_process';
 import { createInterface } from 'node:readline/promises';
@@ -56,4 +56,4 @@ if (!/^y(es)?$/i.test(ok)) {
 execSync('git add -A', { stdio: 'inherit' });
 execSync(`git commit -m ${JSON.stringify(msg)}`, { stdio: 'inherit' });
 execSync(`git push origin ${branch}`, { stdio: 'inherit' });
-console.log('\n✔ Pushed. Cloudflare Pages will build and deploy in ~1–2 minutes (Dashboard → Workers & Pages → your project → Deployments).');
+console.log('\n✔ Pushed. Vercel will build and deploy in ~1–2 minutes (vercel.com → your project → Deployments).');

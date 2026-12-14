@@ -41,14 +41,11 @@ test-results/
 playwright-report/
 screenshots/
 
-.wrangler/
 worker-configuration.d.ts
 
 .dev.vars*
 !.dev.vars.example
 
-# Local Netlify folder
-.netlify
 
 .vercel
 .env*

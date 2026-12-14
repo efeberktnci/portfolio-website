@@ -8,7 +8,7 @@ Everything on the site comes from files in `src/content/`. You never edit compon
 npm run new:writeup      # answer the questions → creates src/content/writeups/<slug>.md (draft)
 npm run dev              # write, preview at http://localhost:4321
 # set draft: false in the file when it's ready
-npm run publish          # validates, scans for secrets, builds, asks, then pushes → Cloudflare deploys
+npm run publish          # validates, scans for secrets, builds, asks, then pushes → Vercel deploys
 ```
 
 Generators: `new:machine`, `new:writeup`, `new:project`, `new:note`, `new:research`, `new:media`, `new:journey`, `new:cert`. They never overwrite a file. Every new entry starts as `draft: true`.
@@ -82,7 +82,7 @@ The **folder is the category** (`linux`, `windows`, `networking`, `active-direct
 
 `title`, `description`, `kind` (`timelapse`, `completion`, `demo`, `showcase`, `clip`), `orientation` (`landscape` 16:9 or `portrait` 9:16), `duration` (`m:ss`), `pubDate`, `thumbnail`, `machine`, `writeup`, `youtubeId` (11-char id; embedded via youtube-nocookie **only after the visitor clicks play**), `links {youtube, instagram, linkedin}`.
 
-Host videos on YouTube / Instagram / LinkedIn. Only store a small thumbnail (< 300 KB) in the repo — Cloudflare Pages has a 25 MiB per-file limit and is not a video host. Use licensed or royalty-free music only.
+Host videos on YouTube / Instagram / LinkedIn. Only store a small thumbnail (< 300 KB) in the repo — a static host is not a video host. Use licensed or royalty-free music only.
 
 ### Journey & certifications — YAML
 

@@ -1,8 +1,6 @@
 prototypes/
 dist/
 .astro/
-.netlify/
-.wrangler/
 node_modules/
 .env
 .env.production
