@@ -13,9 +13,9 @@ const n = DIFFICULTY_LEVEL[level] ?? 1;
 
 <span class:list={['diff', `diff--${level}`, { 'diff--compact': compact }]}>
   <span class="diff__bars" aria-hidden="true">
-    {[1, 2, 3, 4].map((i) => <i class:list={{ on: i <= n }} />)}
+    {[1, 2, 3, 4, 5].map((i) => <i class:list={{ on: i <= n }} />)}
   </span>
-  <span class="diff__label">{label(level, Astro.currentLocale)}<span class="sr-only">{t(` difficulty, ${n} of 4`, ` zorluk, 4 üzerinden ${n}`)}</span></span>
+  <span class="diff__label">{label(level, Astro.currentLocale)}<span class="sr-only">{t(` difficulty, ${n} of 5`, ` zorluk, 5 üzerinden ${n}`)}</span></span>
 </span>
 
 <style>
@@ -47,20 +47,21 @@ const n = DIFFICULTY_LEVEL[level] ?? 1;
   }
   .diff__bars i {
     width: 3px;
-    height: 10px;
+    height: 12px;
+    border-radius: 1px;
     background: var(--line-strong);
   }
   .diff__bars i:nth-child(1) {
-    height: 5px;
+    height: 4px;
   }
   .diff__bars i:nth-child(2) {
-    height: 7px;
+    height: 6px;
   }
   .diff__bars i:nth-child(3) {
-    height: 9px;
+    height: 8px;
   }
   .diff__bars i:nth-child(4) {
-    height: 11px;
+    height: 10px;
   }
   .diff__bars i.on {
     background: var(--c);

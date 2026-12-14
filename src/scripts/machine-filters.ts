@@ -4,7 +4,7 @@
  * shareable and survive reloads.
  */
 const KEYS = ['q', 'platform', 'os', 'difficulty', 'status', 'tag', 'sort'] as const;
-const LEVEL: Record<string, number> = { easy: 1, medium: 2, hard: 3, insane: 4 };
+const LEVEL: Record<string, number> = { 'very-easy': 1, easy: 2, medium: 3, hard: 4, insane: 5 };
 
 export function initMachineFilters() {
   const form = document.querySelector<HTMLFormElement>('[data-mx-form]');

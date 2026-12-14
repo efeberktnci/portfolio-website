@@ -22,7 +22,7 @@ const base = {
 
 export const PLATFORMS = ['hackthebox', 'tryhackme', 'portswigger', 'letsdefend', 'vulnhub', 'lab', 'other'] as const;
 export const OSES = ['linux', 'windows', 'freebsd', 'other'] as const;
-export const DIFFICULTIES = ['easy', 'medium', 'hard', 'insane'] as const;
+export const DIFFICULTIES = ['very-easy', 'easy', 'medium', 'hard', 'insane'] as const;
 
 const machines = defineCollection({
   loader: glob({ pattern: ['**/*.{md,mdx}', '!**/*.tr.{md,mdx}'], base: './src/content/machines' }),
