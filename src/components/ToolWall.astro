@@ -82,17 +82,15 @@ const t = pick(Astro.currentLocale);
       hovering = false;
     });
 
-    // Pure chance: any tile can light next, except one that is lit now
-    // or went dark less than a moment ago. Timing is random too.
-    const COOL = 3400;
-    const last = tiles.map(() => -Infinity);
+    // Pure chance: every tile has the same odds each time, except the one
+    // picked just before (no back-to-back) and any that is still lit.
+    let prev = -1;
     function light() {
       if (document.hidden || hovering) return;
-      const now = performance.now();
-      const pool = tiles.map((_, i) => i).filter((i) => now - last[i] > COOL);
+      const pool = tiles.map((_, i) => i).filter((i) => i !== prev && !tiles[i].classList.contains('on'));
       if (!pool.length) return;
       const i = pool[Math.floor(Math.random() * pool.length)];
-      last[i] = now;
+      prev = i;
       const el = tiles[i];
       el.classList.add('on');
       setTimeout(() => el.classList.remove('on'), 1800 + Math.random() * 1400);
