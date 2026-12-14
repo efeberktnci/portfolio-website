@@ -96,7 +96,7 @@ npm run test:full
 
 ### Lighthouse
 
-Not measured. After deploying, run PageSpeed Insights against the pages.dev URL. Expected strengths: no render-blocking third parties, self-hosted fonts with preload, and almost no JS on most pages.
+Not measured. After deploying, run PageSpeed Insights against the vercel.app URL. Expected strengths: no render-blocking third parties, self-hosted fonts with preload, and almost no JS on most pages.
 
 ### Response headers
 

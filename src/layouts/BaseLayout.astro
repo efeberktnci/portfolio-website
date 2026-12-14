@@ -135,16 +135,6 @@ const ld = [...baseLd, ...jsonLd];
       <button type="button" class="lightbox__close" aria-label={t('Close image', 'Görseli kapat')}>{t('Close', 'Kapat')} <kbd>Esc</kbd></button>
       <img alt="" />
     </div>
-    {
-      features.cloudflareAnalyticsToken && (
-        <script
-          is:inline
-          defer
-          src="https://static.cloudflareinsights.com/beacon.min.js"
-          data-cf-beacon={JSON.stringify({ token: features.cloudflareAnalyticsToken })}
-        />
-      )
-    }
   </body>
 </html>
 

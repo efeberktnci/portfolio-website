@@ -24,7 +24,7 @@ if (!file) {
 }
 const { data } = frontmatter(read(file));
 const cfg = read(join(ROOT, 'src', 'site.config.ts'));
-const siteUrl = process.env.SITE_URL || /url:\s*'([^']+)'/.exec(cfg)?.[1] || 'https://example.pages.dev';
+const siteUrl = process.env.SITE_URL || /url:\s*'([^']+)'/.exec(cfg)?.[1] || 'https://efeberktnci.vercel.app';
 const url = `${siteUrl.replace(/\/$/, '')}/${col}/${id}/`;
 const title = data.title || data.name;
 const tags = (Array.isArray(data.tags) ? data.tags : []).map((t) => '#' + String(t).replace(/[^a-z0-9]/gi, ''));

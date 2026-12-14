@@ -1,6 +1,6 @@
 # Personal cybersecurity research platform
 
-A static, zero-cost personal site for a security practitioner: machine archive, penetration-testing writeups, knowledge base, research, project case studies, media gallery and a career timeline. Built with Astro, deployed on Cloudflare Pages Free.
+A static, zero-cost personal site for a security practitioner: machine archive, penetration-testing writeups, knowledge base, research, project case studies, media gallery and a career timeline. Built with Astro, deployed on Vercel (free Hobby plan).
 
 > **Status:** the site is complete and builds green, but the identity is placeholder (`Your Name` / `handle`). Fill in `src/site.config.ts`, delete the demo content, then deploy (see [DEPLOYMENT.md](DEPLOYMENT.md)).
 
@@ -42,7 +42,7 @@ src/
   styles/               ← tokens.css (design tokens), global.css, prose.css
 templates/              ← the files the generators fill in
 scripts/                ← generator, publish, validation, secret scan, link check
-public/_headers         ← Cloudflare security headers (CSP, HSTS, …)
+vercel.json             ← Vercel build settings and security headers (CSP, HSTS, …)
 tests/                  ← Playwright suite
 ```
 
@@ -50,7 +50,7 @@ tests/                  ← Playwright suite
 
 - [CONTENT_GUIDE.md](CONTENT_GUIDE.md) — adding machines, writeups, projects, notes, research and media; Markdown features; publishing rules.
 - [DESIGN.md](DESIGN.md) — the design system: palette, type, spacing, components, motion.
-- [DEPLOYMENT.md](DEPLOYMENT.md) — GitHub + Cloudflare Pages setup, rollbacks, custom domain, free-tier limits.
+- [DEPLOYMENT.md](DEPLOYMENT.md) — GitHub + Vercel setup, rollbacks, custom domain, free-tier limits.
 - [SECURITY.md](SECURITY.md) — security model, headers, content-safety rules, remaining limitations.
 - [TEST_REPORT.md](TEST_REPORT.md) — what was tested, how, and what was not.
 

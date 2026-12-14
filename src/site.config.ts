@@ -13,9 +13,9 @@
 
 export const site = {
   /** Public URL. Overridden at build time by the SITE_URL env variable
-   *  (set it in Cloudflare Pages → Settings → Environment variables).
+   *  (Vercel → Project → Settings → Environment Variables).
    *  Changing domains = change SITE_URL. Nothing else. */
-  url: 'https://example.pages.dev',
+  url: 'https://efeberktnci.vercel.app',
 
   /** Language / locale for <html lang> and Open Graph. */
   lang: 'en',
@@ -107,9 +107,6 @@ export const profile = {
 
 /** Feature flags. */
 export const features = {
-  /** Cloudflare Web Analytics token (free, cookieless). Leave '' to disable.
-   *  It is a public beacon token, not a secret. */
-  cloudflareAnalyticsToken: '',
   /** Show the RSS link in the footer. */
   rss: true,
 } as const;

@@ -9,9 +9,8 @@ import { rehypeExternalLinks } from './src/lib/rehype-external-links.mjs';
 import { rehypeFigures } from './src/lib/rehype-figures.mjs';
 import { aetherTheme } from './src/lib/shiki-theme.mjs';
 
-// The public URL comes from the environment so moving from *.pages.dev to a
-// custom domain is a one-variable change (Cloudflare Pages → env vars).
-const SITE = process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL : 'https://example.pages.dev');
+// The public URL: SITE_URL if set, otherwise Vercel's production domain.
+const SITE = process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL : 'https://efeberktnci.vercel.app');
 
 export default defineConfig({
   site: SITE,

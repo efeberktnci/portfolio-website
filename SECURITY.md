@@ -23,16 +23,16 @@ Mark a known-safe line with `secret-scan:ignore`, for example a redacted example
 
 **Your responsibilities:** follow each platform's rules. HTB only allows writeups for retired machines. Redact real IPs, hostnames and usernames from client or work environments. Never publish findings from systems you weren't authorised to test.
 
-## 2. HTTP headers (`public/_headers`)
+## 2. HTTP headers (`vercel.json`)
 
 ```
 Content-Security-Policy:
   default-src 'self';
-  script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com;
+  script-src 'self' 'wasm-unsafe-eval';
   style-src 'self' 'unsafe-inline';
   img-src 'self' data: https://i.ytimg.com;
   font-src 'self';
-  connect-src 'self' https://cloudflareinsights.com;
+  connect-src 'self';
   frame-src https://www.youtube-nocookie.com;
   media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';
   frame-ancestors 'none'; manifest-src 'self'; worker-src 'self';
@@ -52,7 +52,6 @@ Cross-Origin-Resource-Policy: same-site
 |---|---|
 | `script-src 'self'`, with **no** `'unsafe-inline'` | All site JS is bundled to external files (`vite.build.assetsInlineLimit: 0`). The only inline script is the analytics loader, which is omitted when no token is set |
 | `'wasm-unsafe-eval'` | Pagefind search runs a WebAssembly module. This permits WASM compilation only. JS `eval` stays blocked |
-| `static.cloudflareinsights.com` / `cloudflareinsights.com` | Optional cookie-less Cloudflare Web Analytics. Remove both if you never enable it |
 | `style-src 'unsafe-inline'` | Shiki writes token colours as inline `style` attributes, and the Sigil and difficulty components set per-item custom properties. Style injection is far lower risk than script injection, and no user input reaches the page |
 | `img-src i.ytimg.com`, `frame-src youtube-nocookie.com` | Media thumbnails and click-to-load embeds. Nothing is requested until the visitor clicks. The iframe is sandboxed (`allow-scripts allow-same-origin allow-presentation allow-popups`) |
 | `frame-ancestors 'none'` with `X-Frame-Options: DENY` | Clickjacking protection, in both modern and legacy form |
@@ -68,7 +67,7 @@ HSTS deliberately leaves out `preload`. Add it only after a custom domain has be
 
 ## 4. Supply chain
 
-- `package-lock.json` is committed, and Cloudflare installs from it.
+- `package-lock.json` is committed, and Vercel installs from it.
 - `npm run audit` (`--omit=dev --audit-level=high`). Last run on 2026-12-09: **0 vulnerabilities** (production and full tree).
 - Dependencies are limited to Astro and its official integrations, Pagefind, Satori/resvg (OG images), Shiki, Mermaid (lazy), Lucide and Tailwind.
 - Mermaid is the largest dependency. It only loads on pages that contain a diagram, and only when the diagram scrolls into view.
@@ -76,7 +75,6 @@ HSTS deliberately leaves out `preload`. Add it only after a custom domain has be
 ## 5. Known limitations
 
 - **CSP for styles** allows `'unsafe-inline'` (see above). Removing it would mean replacing Shiki's inline colours with class-based CSS variables.
-- **Cloudflare Access** for previews is documented but was not configured or cost-verified.
 - **Secret scanning** is pattern-based. It catches common token formats, not every secret. Treat it as a safety net, not a guarantee.
-- **The `_headers` file** only applies on Cloudflare Pages. `astro preview` locally does not send these headers.
+- **The headers in `vercel.json`** only apply on Vercel. `astro preview` locally does not send these headers.
 - **Validation and scanning** only run when you run them (`npm run check`, `npm run publish`). No CI workflow is configured, because that would need GitHub Actions minutes and your choice.
