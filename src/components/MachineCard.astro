@@ -108,6 +108,7 @@ const t = pick(lang);
     text-transform: uppercase;
     letter-spacing: 0.12em;
     color: var(--text-3);
+    z-index: 2;
   }
   .mc__body {
     display: grid;
@@ -128,6 +129,7 @@ const t = pick(lang);
     content: '';
     position: absolute;
     inset: 0;
+    z-index: 3;
   }
   .mc__link:focus-visible {
     outline: none;
@@ -182,7 +184,7 @@ const t = pick(lang);
     color: var(--accent-strong);
   }
   .mc__logo { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at 50% 50%, rgb(167 139 250 / 0.16), transparent 62%), var(--bg-2); }
-  .mc__art .mc__logo :global(img) { width: auto; height: 70%; aspect-ratio: 1; object-fit: contain; border-radius: 50%; transition: transform 900ms var(--ease-out); }
+  .mc__art .mc__logo :global(img) { width: auto; height: 74%; margin-top: 5%; aspect-ratio: 1; object-fit: contain; border-radius: 50%; transition: transform 900ms var(--ease-out); }
   .mc:hover .mc__logo :global(img) { transform: scale(1.05); }
 
   /* 3D hover: the card tilts toward the pointer and the machine logo lifts out of its box. */
@@ -217,7 +219,7 @@ const t = pick(lang);
       filter 700ms var(--ease-out);
   }
   .mc:hover .mc__logo :global(img) {
-    transform: translateY(-13%) scale(1.16);
+    transform: translateY(-3%) scale(1.1);
     filter: drop-shadow(0 26px 22px rgb(0 0 0 / 0.65)) drop-shadow(0 0 26px rgb(167 139 250 / 0.35));
   }
   .mc__logo::after {

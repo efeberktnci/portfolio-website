@@ -212,6 +212,7 @@ export const LABELS: Record<string, string> = {
   linux: 'Linux',
   windows: 'Windows',
   freebsd: 'FreeBSD',
+  'very-easy': 'Very Easy',
   easy: 'Easy',
   medium: 'Medium',
   hard: 'Hard',
@@ -253,6 +254,7 @@ export const LABELS: Record<string, string> = {
 export const LABELS_TR: Record<string, string> = {
   lab: 'Ev laboratuvarı',
   other: 'Diğer',
+  'very-easy': 'Çok kolay',
   easy: 'Kolay',
   medium: 'Orta',
   hard: 'Zor',
@@ -296,7 +298,7 @@ export const LABELS_TR: Record<string, string> = {
 export const label = (k: string, lang?: Lang) =>
   (asLang(lang) === 'tr' ? LABELS_TR[k] : undefined) ?? LABELS[k] ?? k.replace(/-/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
 
-export const DIFFICULTY_LEVEL: Record<string, number> = { easy: 1, medium: 2, hard: 3, insane: 4 };
+export const DIFFICULTY_LEVEL: Record<string, number> = { 'very-easy': 1, easy: 2, medium: 3, hard: 4, insane: 5 };
 
 /* ── Aggregates ───────────────────────────────────────────────────────── */
 

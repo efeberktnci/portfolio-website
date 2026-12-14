@@ -2,7 +2,7 @@
 name: "Synced"
 platform: "hackthebox"
 os: "linux"
-difficulty: "easy"
+difficulty: "very-easy"
 machineState: "starting-point"
 status: "completed"
 completed: "2026-11-06"

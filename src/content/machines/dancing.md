@@ -2,7 +2,7 @@
 name: "Dancing"
 platform: "hackthebox"
 os: "windows"
-difficulty: "easy"
+difficulty: "very-easy"
 machineState: "starting-point"
 status: "completed"
 completed: "2026-11-06"
