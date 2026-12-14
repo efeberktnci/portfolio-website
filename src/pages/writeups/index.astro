@@ -55,19 +55,19 @@ const count = (key: 'platform' | 'os' | 'difficulty', v: string) => rows.filter(
 const tabs = PLATFORMS.filter((p) => count('platform', p) > 0);
 
 const tagCounts = new Map<string, number>();
-writeups.forEach((w) => w.data.tags.forEach((tg) => tagCounts.set(tg, (tagCounts.get(tg) ?? 0) + 1)));
+writeups.filter((w) => !w.data.machine).forEach((w) => w.data.tags.forEach((tg) => tagCounts.set(tg, (tagCounts.get(tg) ?? 0) + 1)));
 const topTags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 14);
 ---
 
-<BaseLayout title={t('Writeups', 'Writeup’lar')} description={t('Step-by-step penetration testing writeups for retired and authorized lab machines — reconnaissance to privilege escalation, with defensive takeaways.', 'Emekli ve yetkili laboratuvar makineleri için adım adım sızma testi writeup’ları — keşiften yetki yükseltmeye, savunma dersleriyle birlikte.')}>
+<BaseLayout title={t('Writeups', 'Writeup’lar')} description={t('Step-by-step writeups of the web security and SOC labs I solved on PortSwigger, TryHackMe and LetsDefend, each with what a defender should take from it.', 'PortSwigger, TryHackMe ve LetsDefend’de çözdüğüm web güvenliği ve SOC lab’larının adım adım writeup’ları; her birinde savunma tarafı için çıkarılacak ders var.')}>
   <PageHead
     index="02"
     label={t('Writeups', 'Writeup’lar')}
     title={t('Writeups', 'Writeup’lar')}
-    lede={t('Full attack paths for retired and authorized lab machines — reconnaissance to root — each ending with what a defender should change.', 'Emekli ve yetkili laboratuvar makineleri için tam saldırı yolları — keşiften root’a — her biri bir savunucunun neyi değiştirmesi gerektiğiyle biter.')}
+    lede={t('Web security and SOC labs I solved, step by step, each ending with what a defender should change. My Hack The Box solutions are on the Machines page.', 'Çözdüğüm web güvenliği ve SOC lab’ları, adım adım; her biri savunma tarafında neyin değişmesi gerektiğiyle biter. Hack The Box çözümlerim Makineler sayfasında.')}
   >
     <Fragment slot="aside">
-      <p class="mono muted">{writeups.length} {t('published', 'yayımlandı')}</p>
+      <p class="mono muted">{rows.length} {t('published', 'yayımlandı')}</p>
       {
         topTags.length > 0 && (
           <p class="tag-cloud" role="group" aria-label={t('Filter by tag', 'Etikete göre filtrele')}>
@@ -162,7 +162,7 @@ const topTags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].loca
         <div class="empty">
           <p class="empty__title">{t('No writeups published yet.', 'Henüz writeup yayımlanmadı.')}</p>
           <p>
-            Create one with <code>npm run new:writeup</code>. Writeups for active machines are never published.
+            {t('New writeups will appear here as I publish them.', 'Yeni writeup’lar yayımladıkça burada görünecek.')}
           </p>
         </div>
       )

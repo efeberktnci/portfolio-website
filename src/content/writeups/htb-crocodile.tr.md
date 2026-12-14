@@ -8,7 +8,7 @@ description: "Anonim FTP, keşifle bulunan bir web giriş sayfasını açan kull
 
 ## Genel bakış
 
-Crocodile, FTP ve web keşfi bulgularını birbirine bağlamaya odaklanan, Very Easy zorluktaki bir Hack The Box Starting Point makinesi. İnceleme; anonim FTP erişimini, dosyaların yerele alınmasını ve bir web giriş sayfasının keşfini içeriyordu.
+Crocodile, FTP ve web keşfi bulgularını birbirine bağlamaya odaklanan, Çok kolay zorluktaki bir Hack The Box Starting Point makinesi. İnceleme; anonim FTP erişimini, dosyaların yerele alınmasını ve bir web giriş sayfasının keşfini içeriyordu.
 
 ## Amaç
 

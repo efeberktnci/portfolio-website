@@ -8,7 +8,7 @@ description: "Bir Windows web uygulamasındaki LFI, sunucuyu Responder’a SMB b
 
 ## Genel bakış
 
-Responder; web parametresi analizi, Local File Inclusion (LFI), Windows ağ kimlik doğrulaması, NetNTLMv2 parola kurtarma ve WinRM üzerinden uzaktan erişime odaklanan, Very Easy zorluktaki bir Hack The Box Starting Point makinesi.
+Responder; web parametresi analizi, Local File Inclusion (LFI), Windows ağ kimlik doğrulaması, NetNTLMv2 parola kurtarma ve WinRM üzerinden uzaktan erişime odaklanan, Çok kolay zorluktaki bir Hack The Box Starting Point makinesi.
 
 ## Amaç
 
