@@ -10,7 +10,13 @@ description: "Web sitesinin arkasında yazılabilir, S3 uyumlu bir bucket var: y
 
 Three, Hack The Box Starting Point'te Very Easy seviyesinde bir makine. Yol, web ve sanal host keşfini S3 uyumlu bir depolama servisiyle birleştiriyor. Yazılabilir bir bucket, web sitesi üzerinden bir PHP dosyası sunmaya izin veriyor; bu da web sunucusu hesabıyla komut çalıştırmayı ve laboratuvar bayrağının alınmasını sağlıyor.
 
-Hedef adresi `<target-ip>` olarak gösterildi, bayrak bilerek yazılmadı.
+## Amaç
+
+Açık servisleri belirlemek, S3 alt alan adını bulmak, bucket'ı incelemek ve gösterilen web çalıştırma yolunu kullanarak `/var/www/` altındaki bayrağı almak.
+
+## Kapsam ve kanıtlar
+
+Bu writeup, yetkili Hack The Box Starting Point hedefi üzerinde yapılan çalışmayı belgeliyor. Hedef adresi `<target-ip>` olarak gösterildi, bayrak bilerek yazılmadı. Ekran görüntüleri adımların gerçekleştiği sırayla verildi; tamamlama kanıtı en başta.
 
 ## 1. Hedefi tara
 
@@ -109,3 +115,7 @@ Asıl sorun, yükleme kabul eden S3 uyumlu bir bucket ile yüklenen PHP dosyalar
 - Sanal host keşfinde yanıt kodlarını ve boyutlarını karşılaştır; HTTP 404 bile bir adayı ayırt edebilir.
 - AWS dışı, S3 uyumlu bir servise bağlanırken AWS CLI'nin `--endpoint-url` seçeneğini kullan.
 - Yüklenen dosyalar web sunucusunda çalıştırılabiliyorsa, yazılabilir web depolamasını ciddi bir risk olarak gör.
+
+## Sonuç
+
+Three Starting Point hedefi başarıyla tamamlandı. Gönderilen bayrak ve hedef adresi bu writeup'ta yer almıyor.
