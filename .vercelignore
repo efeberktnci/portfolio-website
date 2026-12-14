@@ -1,0 +1,14 @@
+prototypes/
+dist/
+.astro/
+.netlify/
+.wrangler/
+node_modules/
+.env
+.env.production
+public/city-flight.webm
+public/skyline.webp
+src/assets/districts.png
+src/scripts/city-flight.ts
+.env.local
+.vercel/

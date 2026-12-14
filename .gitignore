@@ -49,3 +49,6 @@ worker-configuration.d.ts
 
 # Local Netlify folder
 .netlify
+
+.vercel
+.env*
