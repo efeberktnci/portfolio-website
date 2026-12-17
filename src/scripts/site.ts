@@ -277,7 +277,7 @@ if (/Mac|iPhone|iPad/.test(navigator.platform)) {
    movement, so they stay on under reduced motion — except the magnetic
    pull, which is movement of the page itself and is skipped there. */
 const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
-const SPOT = '.mc, .pj__item, .md, .stats__cell, .work__lead, .work__item, .el__row, .kb-card';
+const SPOT = '.mc, .pj__item, .md, .stats__cell, .work__lead, .work__item, .el__row, .mt__row, .kb-card';
 if (fine) {
   document.querySelectorAll<HTMLElement>(SPOT).forEach((el) => {
     el.classList.add('spot');
