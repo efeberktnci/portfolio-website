@@ -647,6 +647,10 @@ kbd {
 .spot:hover > .spot__edge {
   opacity: 1;
 }
+/* List rows (Latest publications, notes) keep the purple glow but no outlined box. */
+.el__row > .spot__edge {
+  display: none;
+}
 
 /* ── Magnetic CTAs ─────────────────────────────────────────────────────── */
 [data-magnetic] {
