@@ -138,23 +138,11 @@ const t = pick(lang);
     font-size: var(--fs-sm);
     transition: background var(--t-fast);
   }
-  .mt__row:hover {
-    background: linear-gradient(90deg, var(--accent-wash), transparent 70%);
+  .mt__title {
+    transition: color var(--t-fast);
   }
-  .mt__row::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: -1px;
-    bottom: -1px;
-    width: 2px;
-    background: var(--accent);
-    transform: scaleY(0);
-    transition: transform var(--t-med) var(--ease-out);
-  }
-  .mt__row:hover::before,
-  .mt__row:focus-within::before {
-    transform: scaleY(1);
+  .mt__row:hover .mt__title {
+    color: var(--accent-strong);
   }
   .mt__link::after {
     content: '';

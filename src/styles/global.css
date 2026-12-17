@@ -647,9 +647,24 @@ kbd {
 .spot:hover > .spot__edge {
   opacity: 1;
 }
-/* List rows (Latest publications, notes) keep the purple glow but no outlined box. */
-.el__row > .spot__edge {
-  display: none;
+/* List rows (Latest publications, notes, machine log): the glow fades out at the
+   left and right so it never shows a hard vertical edge, and instead of an
+   outlined box the divider lines above and below light up purple around the pointer. */
+.el__row > .spot__glow,
+.mt__row > .spot__glow {
+  -webkit-mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+}
+.el__row > .spot__edge,
+.mt__row > .spot__edge {
+  inset: -1px 0;
+  padding: 1px 0;
+  background: linear-gradient(
+    90deg,
+    transparent calc(var(--mx, 50%) - 240px),
+    rgb(196 181 253 / 0.85) var(--mx, 50%),
+    transparent calc(var(--mx, 50%) + 240px)
+  );
 }
 
 /* ── Magnetic CTAs ─────────────────────────────────────────────────────── */
