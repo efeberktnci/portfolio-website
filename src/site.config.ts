@@ -25,7 +25,7 @@ export const site = {
   title: 'tanci',
   /** Default meta description. */
   description:
-    'Efeberk Tancı — computer engineering student documenting pentesting labs, write-ups and security notes.',
+    'Efeberk Tancı — computer science student documenting pentesting labs, write-ups and security notes.',
 } as const;
 
 export const identity = {
@@ -34,7 +34,7 @@ export const identity = {
   /** Alias / handle — drives the wordmark. Placeholder until chosen. */
   alias: 'tanci',
   /** One-line role. */
-  role: 'Computer Engineering Student · Pentesting & Security',
+  role: 'Computer Science Student · Pentesting & Security',
   /** Hero statement (temporary copy — change freely). */
   statement: 'Exploring systems. Understanding vulnerabilities. Building better defenses.',
   /** Supporting paragraph under the hero statement. */
@@ -42,7 +42,7 @@ export const identity = {
     'A working archive of the machines I break, the notes I keep, the tools I build and the research I publish — documented in public, honestly, as I learn.',
   /** Longer bio for the About page. Markdown is not parsed here — plain text paragraphs. */
   bio: [
-    "I'm a computer engineering student. I work through pentesting and cybersecurity labs and document what I learn in technical notes and write-ups.",
+    "I'm a computer science student. I work through pentesting and cybersecurity labs and document what I learn in technical notes and write-ups.",
     "I'm building my skills in network security, application security and the defensive side through hands-on projects.",
   ],
   /** Path under /public, or '' for the typographic monogram fallback. */
@@ -81,7 +81,7 @@ export const currentFocus = {
 /** About page facts. Only list what is real. Empty arrays are hidden. */
 export const profile = {
   education: [
-    { title: 'Computer Engineering (BEng)', org: 'VIZJA University', period: '3rd year, 2nd semester · GPA 4.44 / 5.00' },
+    { title: 'Computer Science (BEng)', org: 'VIZJA University', period: '3rd year, 2nd semester · GPA 4.44 / 5.00' },
   ] as { title: string; org: string; period: string }[],
   interests: [
     'Penetration testing',
@@ -129,15 +129,15 @@ export const nav = [
 const tr = {
   site: {
     description:
-      'Efeberk Tancı — sızma testi laboratuvarlarını, writeup’ları ve güvenlik notlarını belgeleyen bir bilgisayar mühendisliği öğrencisi.',
+      'Efeberk Tancı — sızma testi laboratuvarlarını, writeup’ları ve güvenlik notlarını belgeleyen bir bilgisayar bilimleri öğrencisi.',
   },
   identity: {
-    role: 'Bilgisayar Mühendisliği Öğrencisi · Sızma Testi ve Güvenlik',
+    role: 'Bilgisayar Bilimleri Öğrencisi · Sızma Testi ve Güvenlik',
     statement: 'Sistemleri keşfetmek. Zafiyetleri anlamak. Daha iyi savunmalar kurmak.',
     intro:
       'Kırdığım makinelerin, tuttuğum notların, geliştirdiğim araçların ve yayımladığım araştırmaların çalışan bir arşivi — öğrendikçe, dürüstçe ve herkese açık şekilde belgeleniyor.',
     bio: [
-      'Bilgisayar mühendisliği öğrencisiyim. Sızma testi ve siber güvenlik laboratuvarları üzerinde çalışıyor, öğrendiklerimi teknik notlar ve writeup’larla belgeliyorum.',
+      'Bilgisayar Bilimleri öğrencisiyim. Sızma testi ve siber güvenlik laboratuvarları üzerinde çalışıyor, öğrendiklerimi teknik notlar ve writeup’larla belgeliyorum.',
       'Ağ güvenliği, uygulama güvenliği ve savunma tarafındaki becerilerimi uygulamalı projelerle geliştiriyorum.',
     ],
     availability: { show: true, label: 'Staj ve junior güvenlik pozisyonlarına açığım' },
@@ -151,7 +151,7 @@ const tr = {
   },
   profile: {
     education: [
-      { title: 'Bilgisayar Mühendisliği (Lisans)', org: 'VIZJA University', period: '3. sınıf, 2. dönem · GNO 4.44 / 5.00' },
+      { title: 'Bilgisayar Bilimleri (Lisans)', org: 'VIZJA University', period: '3. sınıf, 2. dönem · GNO 4.44 / 5.00' },
     ],
     interests: ['Sızma testi', 'Ağ ve sistem güvenliği', 'Web uygulama güvenliği', 'SOC analizi ve tespit'],
     goals: [

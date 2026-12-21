@@ -41,7 +41,7 @@ File format:
 - Translate the whole body. Never summarize, shorten or skip anything.
 
 Style and rules:
-- Natural, fluent Turkish, as written by a Turkish computer engineering student documenting their own work. Keep first person where the source uses it ("taradım", "buldum").
+- Natural, fluent Turkish, as written by a Turkish computer science student documenting their own work. Keep first person where the source uses it ("taradım", "buldum").
 - Keep code blocks, inline code, commands, file paths, URLs, image paths, HTML, and product or tool names exactly as they are. Translate image alt text.
 - Use the security terms Turkish practitioners use: shell, payload, exploit, writeup, hash, token, port, root stay as they are; flag = bayrak, firewall = güvenlik duvarı, brute force = kaba kuvvet, privilege escalation = yetki yükseltme. Never translate "shell" as "kabuk".
 - Put Turkish suffixes after an apostrophe (’) on foreign words: Nmap’in, SSH’a.
