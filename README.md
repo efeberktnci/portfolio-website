@@ -1,8 +1,8 @@
-# Personal cybersecurity research platform
+# Efeberk Tancı — cybersecurity portfolio
 
-A static, zero-cost personal site for a security practitioner: machine archive, penetration-testing writeups, knowledge base, research, project case studies, media gallery and a career timeline. Built with Astro, deployed on Vercel (free Hobby plan).
+Source code of my personal site: **[efeberktnci.vercel.app](https://efeberktnci.vercel.app)**
 
-> **Status:** the site is complete and builds green, but the identity is placeholder (`Your Name` / `handle`). Fill in `src/site.config.ts`, delete the demo content, then deploy (see [DEPLOYMENT.md](DEPLOYMENT.md)).
+It collects my Hack The Box machines, lab writeups, study notes, research and projects, in English and Turkish. Static site built with Astro, deployed on Vercel's free plan.
 
 ## Quick start
 
