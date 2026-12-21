@@ -32,5 +32,5 @@ Olayların çoğunun kaynağı teknoloji değil, yönetişimdi. Risklerin sahibi
 
 Rapor ve sunum İngilizcedir.
 
-- [Yönetici raporu (PDF, 21 sayfa)](https://github.com/efeberktnci/digimed-it-risk-assessment/blob/main/digimed-executive-report.pdf)
-- [Yönetim kurulu sunumu (PDF, 12 slayt)](https://github.com/efeberktnci/digimed-it-risk-assessment/blob/main/digimed-board-presentation.pdf)
+- [Yönetici raporu (PDF, 21 sayfa)](https://efeberktnci.github.io/digimed-it-risk-assessment/digimed-executive-report.pdf)
+- [Yönetim kurulu sunumu (PDF, 12 slayt)](https://efeberktnci.github.io/digimed-it-risk-assessment/digimed-board-presentation.pdf)

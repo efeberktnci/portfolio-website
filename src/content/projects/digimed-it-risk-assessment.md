@@ -41,5 +41,5 @@ Most of the incidents came back to governance, not technology. Nobody owned the 
 
 ## Read it
 
-- [Executive report (PDF, 21 pages)](https://github.com/efeberktnci/digimed-it-risk-assessment/blob/main/digimed-executive-report.pdf)
-- [Board presentation (PDF, 12 slides)](https://github.com/efeberktnci/digimed-it-risk-assessment/blob/main/digimed-board-presentation.pdf)
+- [Executive report (PDF, 21 pages)](https://efeberktnci.github.io/digimed-it-risk-assessment/digimed-executive-report.pdf)
+- [Board presentation (PDF, 12 slides)](https://efeberktnci.github.io/digimed-it-risk-assessment/digimed-board-presentation.pdf)
