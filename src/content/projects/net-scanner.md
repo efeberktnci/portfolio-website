@@ -5,7 +5,6 @@ category: "security-tool"
 status: "completed"
 pubDate: 2026-03-11
 order: 5
-repo: "https://github.com/efeberktnci/efeberk-net-scanner"
 stack: ["Python", "Flask", "MySQL", "JavaScript", "Bootstrap"]
 tags: ["python", "networking", "scanning"]
 ---

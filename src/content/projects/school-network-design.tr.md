@@ -10,4 +10,4 @@ Dört segment — 1. Sınıf, 2. Sınıf, Laboratuvar ve Müdür Odası — her 
 
 ## Doğrulama
 
-Alt ağlar arası erişilebilirlik `ping` ile test edildi, yönlendirme doğrulama komutlarıyla kontrol edildi ve her şey `.pkt` dosyasının yanında bir PDF raporunda belgelendi.
+Alt ağlar arası erişilebilirlik `ping` ile test edildi, yönlendirme doğrulama komutlarıyla kontrol edildi ve her şey Packet Tracer dosyasının yanında bir PDF raporunda belgelendi (ders ödevi olduğu için gizli).

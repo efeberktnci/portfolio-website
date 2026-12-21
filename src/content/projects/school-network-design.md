@@ -5,7 +5,6 @@ category: "networking"
 status: "completed"
 pubDate: 2026-05-21
 order: 7
-repo: "https://github.com/efeberktnci/company-network-architecture-project"
 cover: "../../assets/projects/company-network/logical-network-diagram.png"
 coverAlt: "Logical network diagram of the four segments"
 stack: ["Cisco Packet Tracer", "Subnetting", "DHCP", "DNS", "Routing"]
@@ -18,4 +17,4 @@ Four segments — Classroom 1, Classroom 2, Laboratory and the Principal's Offic
 
 ## Verification
 
-Inter-subnet reachability tested with `ping`, routing checked with verification commands, and everything documented in a PDF report alongside the `.pkt` file.
+Inter-subnet reachability tested with `ping`, routing checked with verification commands, and everything documented in a PDF report alongside the Packet Tracer file (coursework, kept private).
