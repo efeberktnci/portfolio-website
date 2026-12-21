@@ -51,6 +51,17 @@ test.describe('responsive: no horizontal overflow', () => {
   }
 });
 
+test('Turkish header keeps the language switch on screen', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await page.goto('/tr/');
+  for (const width of [960, 1000, 1024, 1100, 1139, 1140, 1239, 1240, 1300]) {
+    await page.setViewportSize({ width, height: 800 });
+    const right = await page.locator('.hdr .lang').evaluate((el) => el.getBoundingClientRect().right);
+    // 17px leaves room for a classic scrollbar.
+    expect(right, `${width}px`).toBeLessThanOrEqual(width - 17);
+  }
+});
+
 test('primary navigation links work and mark the active page', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   await page.goto('/');

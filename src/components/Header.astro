@@ -241,6 +241,21 @@ const social = socials();
       display: inline-flex;
     }
   }
+  /* Narrow desktops: the Turkish labels are longer, so keep the language switch on screen. */
+  @media (min-width: 960px) and (max-width: 1139px) {
+    .hdr__inner {
+      gap: var(--s-4);
+    }
+    .hdr__nav a {
+      font-size: 1rem;
+    }
+    .hdr__kbd {
+      display: none;
+    }
+    .hdr__search {
+      padding: 0 0.85rem;
+    }
+  }
   @media (min-width: 1240px) {
     .hdr__search-label {
       display: inline;

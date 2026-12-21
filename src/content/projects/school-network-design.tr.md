@@ -1,7 +1,12 @@
 ---
 title: "Packet Tracer’da segmentlere ayrılmış okul ağı"
 description: "Ağ Teknolojileri dönem projesi: dört alt ağ, birden fazla router, DHCP, DNS ve HTTP için merkezî bir sunucu ile bağlantı ve yönlendirme doğrulaması içeren segmentli bir ağ."
-coverAlt: "Dört segmentin mantıksal ağ diyagramı"
+coverAlt: "Ağ diyagramı: merkezî router ve sunucu etrafında dört segment"
+screenshots:
+  - alt: "DHCP adresi almış ve üç başarılı ping atmış PC31 komut satırı"
+    caption: "Müdür Odası: adres DHCP’den geliyor; sunucu, school.local ve 1. Sınıf yanıt veriyor"
+  - alt: "school.local sayfasını gösteren PC1 tarayıcısı"
+    caption: "1. Sınıf, DNS ve HTTP üzerinden http://school.local adresini açıyor"
 ---
 
 ## Tasarım

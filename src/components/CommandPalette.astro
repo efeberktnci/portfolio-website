@@ -316,7 +316,15 @@ const ui = {
     const res = await pf.search(q);
     const data = await Promise.all(res.results.slice(0, 12).map((r) => r.data()));
     if (mine !== seq) return;
-    const found: Cmd[] = data.map((d) => ({
+    // Pagefind falls back to ever shorter prefixes, so a nonsense query can match a single letter. Drop those.
+    const words = (s: string) => s.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    const heads = words(q).map((w) => w.slice(0, 3));
+    const relevant = data.filter((d) => {
+      const marks = [...(d.excerpt ?? '').matchAll(/<mark>(.*?)<\/mark>/g)].map((m) => m[1]);
+      const hay = words([...marks, d.meta?.title ?? ''].join(' '));
+      return heads.some((h) => hay.some((w) => w.includes(h)));
+    });
+    const found: Cmd[] = relevant.map((d) => ({
       group: d.meta?.type || ui.pageType,
       title: d.meta?.title || d.url,
       url: d.url,
