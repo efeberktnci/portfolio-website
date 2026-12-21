@@ -83,6 +83,7 @@ export const PROJECT_CATEGORIES = [
   'open-source',
   'experiment',
   'software',
+  'governance',
 ] as const;
 
 const projects = defineCollection({

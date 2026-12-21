@@ -128,15 +128,15 @@ document.querySelectorAll<HTMLPreElement>('.prose pre.astro-code').forEach((pre)
 });
 
 /* ── Tables scroll inside their own box ───────────────────────────────── */
-document.querySelectorAll<HTMLTableElement>('.prose table').forEach((t) => {
-  if (t.parentElement?.classList.contains('table-scroll')) return;
+document.querySelectorAll<HTMLTableElement>('.prose table').forEach((table) => {
+  if (table.parentElement?.classList.contains('table-scroll')) return;
   const box = document.createElement('div');
   box.className = 'table-scroll';
   box.tabIndex = 0;
   box.setAttribute('role', 'region');
   box.setAttribute('aria-label', t('Scrollable table', 'Kaydırılabilir tablo'));
-  t.replaceWith(box);
-  box.append(t);
+  table.replaceWith(box);
+  box.append(table);
 });
 
 /* ── Heading anchors ──────────────────────────────────────────────────── */

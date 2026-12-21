@@ -101,6 +101,17 @@ const names = { en: 'English', tr: 'Türkçe' } as const;
   .lang.is-switching[data-current='tr'] .lang__thumb {
     transform: translateX(0);
   }
+  @media (max-width: 420px) {
+    .lang {
+      padding-left: 3px;
+    }
+    .lang__globe {
+      display: none;
+    }
+    .lang a {
+      min-width: 34px;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     .lang__thumb {
       transition: none;

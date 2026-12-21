@@ -213,6 +213,22 @@ const social = socials();
   .hdr__menu:hover {
     background: var(--surface-2);
   }
+  .hdr__menu {
+    flex: none;
+  }
+
+  /* Small phones: keep the menu button on screen. */
+  @media (max-width: 420px) {
+    .hdr__inner {
+      gap: var(--s-2);
+    }
+    .hdr__tools {
+      gap: 4px;
+    }
+    .hdr__search {
+      padding: 0 0.7rem;
+    }
+  }
 
   @media (min-width: 960px) {
     .hdr__nav {
