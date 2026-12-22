@@ -1,5 +1,4 @@
 ---
-import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ToolWall from '../components/ToolWall.astro';
 import ArchiveIcon from '@lucide/astro/icons/archive';
@@ -7,8 +6,7 @@ import ArrowRight from '@lucide/astro/icons/arrow-right';
 import SectionHead from '../components/SectionHead.astro';
 import MachineTable from '../components/MachineTable.astro';
 import EntryList, { type Entry } from '../components/EntryList.astro';
-import Sigil from '../components/Sigil.astro';
-import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import ProjectShowcase from '../components/ProjectShowcase.astro';
 import SocialIcon from '../components/SocialIcon.astro';
 import { siteCopy } from '../site.config';
 import { asLang, pick } from '../i18n';
@@ -21,16 +19,13 @@ import {
   getStats,
   href,
   writeupUrl,
-  label,
   readingTime,
   fmtDate,
-  isoDate,
 } from '../lib/content';
 
 const lang = asLang(Astro.currentLocale);
 const t = pick(lang);
 const { identity, links, currentFocus } = siteCopy(lang);
-const min = (n: number) => t(`${n} min read`, `${n} dk okuma`);
 const [machines, writeups, projects, research, notes, stats] = await Promise.all([
   getMachines(lang),
   getWriteups(lang),
@@ -41,51 +36,6 @@ const [machines, writeups, projects, research, notes, stats] = await Promise.all
 ]);
 
 const writeupFor = Object.fromEntries(writeups.filter((w) => w.data.machine).map((w) => [w.data.machine!.id, w.id]));
-
-// Selected work: featured projects first, then featured research & writeups.
-type Feature = { kind: string; title: string; description: string; url: string; date: Date; cover?: any; coverAlt?: string; meta: string[]; demo: boolean };
-const features: Feature[] = [
-  ...projects
-    .filter((p) => p.data.featured)
-    .map((p) => ({
-      kind: label(p.data.category, lang),
-      title: p.data.title,
-      description: p.data.description,
-      url: href.project(p.id),
-      date: p.data.pubDate,
-      cover: p.data.cover,
-      coverAlt: p.data.coverAlt,
-      meta: p.data.stack.slice(0, 3),
-      demo: p.data.demo,
-    })),
-  ...research
-    .filter((r) => r.data.featured)
-    .map((r) => ({
-      kind: label(r.data.kind, lang),
-      title: r.data.title,
-      description: r.data.description,
-      url: href.research(r.id),
-      date: r.data.pubDate,
-      cover: r.data.cover,
-      coverAlt: r.data.coverAlt,
-      meta: [min(readingTime(r.body))],
-      demo: r.data.demo,
-    })),
-  ...writeups
-    .filter((w) => w.data.featured)
-    .map((w) => ({
-      kind: 'Writeup',
-      title: w.data.title,
-      description: w.data.description,
-      url: writeupUrl(w),
-      date: w.data.pubDate,
-      cover: w.data.cover,
-      coverAlt: w.data.coverAlt,
-      meta: [min(readingTime(w.body))],
-      demo: w.data.demo,
-    })),
-].slice(0, 4);
-const [lead, ...rest] = features;
 
 const publications: Entry[] = [
   ...writeups.filter((w) => !w.data.machine).map((w) => ({ kind: t('Writeup', 'Writeup'), title: w.data.title, url: writeupUrl(w), date: w.data.pubDate, description: w.data.description, meta: t(`${readingTime(w.body)} min`, `${readingTime(w.body)} dk`), demo: w.data.demo, draft: w.data.draft })),
@@ -185,49 +135,13 @@ const personLd = {
     <div class="wrap">
       <SectionHead no="01" title={t('Selected work', 'Öne çıkan çalışmalar')} id="s-work" href="/projects/" linkLabel={t('All projects', 'Tüm projeler')} />
       {
-        lead ? (
-          <div class="work">
-            <a href={lead.url} class="work__lead" data-reveal>
-              <div class="work__media">
-                {lead.cover ? (
-                  <Image src={lead.cover} alt={lead.coverAlt ?? ''} widths={[480, 800, 1200]} sizes="(min-width: 1000px) 56vw, 100vw" loading="lazy" />
-                ) : (
-                  <Sigil name={lead.title} size={400} />
-                )}
-              </div>
-              <div class="work__body">
-                <p class="eyebrow">
-                  <b>{lead.kind}</b> · <time datetime={isoDate(lead.date)}>{fmtDate(lead.date, 'month', lang)}</time>
-                  {lead.demo && <span class="demo-flag">demo</span>}
-                </p>
-                <h3 class="h2 work__title">{lead.title}</h3>
-                <p class="dim work__desc">{lead.description}</p>
-                <p class="tags">{lead.meta.map((m) => <span class="tag tag--plain">{m}</span>)}</p>
-              </div>
-            </a>
-            {rest.length > 0 && (
-              <ol class="work__rest">
-                {rest.map((f, i) => (
-                  <li data-reveal style={`--reveal-delay:${(i + 1) * 80}ms`}>
-                    <a href={f.url} class="work__item">
-                      <span class="work__no mono">{String(i + 2).padStart(2, '0')}</span>
-                      <span class="work__ibody">
-                        <span class="eyebrow">
-                          {f.kind}
-                          {f.demo && <span class="demo-flag">demo</span>}
-                        </span>
-                        <span class="h3 work__ititle">{f.title}</span>
-                        <span class="work__idesc">{f.description}</span>
-                      </span>
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            )}
+        projects.length ? (
+          <div data-reveal>
+            <ProjectShowcase projects={projects} seconds={5} />
           </div>
         ) : (
           <div class="empty">
-            <p class="empty__title">{t('Nothing featured yet.', 'Henüz öne çıkan bir şey yok.')}</p>
+            <p class="empty__title">{t('No projects yet.', 'Henüz proje yok.')}</p>
           </div>
         )
       }
@@ -512,87 +426,6 @@ const personLd = {
     margin-top: var(--s-3);
     color: var(--text-3);
     font-size: var(--fs-2xs);
-  }
-
-  /* Selected work */
-  .work {
-    display: grid;
-    gap: var(--s-7);
-  }
-  @media (min-width: 1000px) {
-    .work {
-      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-      align-items: start;
-    }
-  }
-  .work__lead {
-    display: grid;
-    gap: var(--s-5);
-  }
-  .work__media {
-    position: relative;
-    aspect-ratio: 16 / 10;
-    overflow: hidden;
-    border: 1px solid var(--line);
-    border-radius: var(--r-2);
-    background: var(--bg-2);
-  }
-  .work__media :global(img),
-  .work__media :global(svg) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 900ms var(--ease-out);
-  }
-  .work__lead:hover .work__media :global(img) {
-    transform: scale(1.025);
-  }
-  .work__title {
-    margin-top: var(--s-3);
-    transition: color var(--t-fast);
-  }
-  .work__lead:hover .work__title {
-    color: var(--accent-strong);
-  }
-  .work__desc {
-    margin-top: var(--s-3);
-    max-width: 60ch;
-  }
-  .work__body .tags {
-    margin-top: var(--s-4);
-  }
-  .work__rest {
-    list-style: none;
-    padding: 0;
-    border-top: 1px solid var(--line);
-  }
-  .work__rest li {
-    border-bottom: 1px solid var(--line);
-  }
-  .work__item {
-    display: grid;
-    grid-template-columns: 2.5rem 1fr;
-    gap: var(--s-3);
-    padding: var(--s-5) 0;
-  }
-  .work__no {
-    color: var(--accent);
-    padding-top: 2px;
-  }
-  .work__ibody {
-    display: grid;
-    gap: var(--s-2);
-  }
-  .work__ititle {
-    transition: color var(--t-fast);
-  }
-  .work__item:hover .work__ititle {
-    color: var(--accent-strong);
-  }
-  .work__idesc {
-    color: var(--text-2);
-    font-size: var(--fs-sm);
-    line-height: 1.6;
   }
 
   /* Now */

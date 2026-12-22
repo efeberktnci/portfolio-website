@@ -86,7 +86,7 @@ const ld = {
           {
             d.release?.url && (
               <a class="btn" href={d.release.url} rel="noopener noreferrer">
-                {t('Release', 'Sürüm')} v{d.release.version}
+                {t('Release', 'Sürüm')} v{d.release.version.replace(/^v/, '')}
               </a>
             )
           }
@@ -102,7 +102,7 @@ const ld = {
             <div>
               <dt>{t('Latest release', 'Son sürüm')}</dt>
               <dd>
-                v{d.release.version}
+                v{d.release.version.replace(/^v/, '')}
                 {d.release.date && <span class="muted"> · {fmtDate(d.release.date, 'long', lang)}</span>}
               </dd>
             </div>

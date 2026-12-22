@@ -1,0 +1,406 @@
+---
+/**
+ * Homepage slideshow: every project in turn, one slide at a time.
+ * The slide and each row of the index link to the project page; hovering a row previews it.
+ * Without JavaScript the first project and the full index stay usable.
+ */
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import ChevronLeft from '@lucide/astro/icons/chevron-left';
+import ChevronRight from '@lucide/astro/icons/chevron-right';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import Pause from '@lucide/astro/icons/pause';
+import Play from '@lucide/astro/icons/play';
+import Sigil from './Sigil.astro';
+import { href, label } from '../lib/content';
+import { asLang, pick } from '../i18n';
+
+interface Props {
+  projects: CollectionEntry<'projects'>[];
+  /** Seconds each project stays on screen. */
+  seconds?: number;
+}
+const { projects, seconds = 5 } = Astro.props;
+const lang = asLang(Astro.currentLocale);
+const t = pick(lang);
+const no = (n: number) => String(n).padStart(2, '0');
+---
+
+<div class="show" role="group" aria-roledescription={t('carousel', 'slayt gösterisi')} aria-label={t('Projects', 'Projeler')} data-show data-seconds={seconds}>
+  <div class="show__main">
+    <div class="show__stage" data-show-stage>
+      {
+        projects.map((p, i) => (
+          <a href={href.project(p.id)} class:list={['show__slide', { 'is-on': i === 0 }]} data-show-slide>
+            <span class="show__media">
+              {p.data.cover ? (
+                <Image src={p.data.cover} alt={p.data.coverAlt ?? ''} widths={[480, 800, 1200]} sizes="(min-width: 1000px) 56vw, 100vw" loading="lazy" />
+              ) : (
+                <Sigil name={p.data.title} os="other" size={400} />
+              )}
+            </span>
+            <span class="show__body">
+              <span class="eyebrow">
+                <b>{label(p.data.category, lang)}</b> · {label(p.data.status, lang)}
+              </span>
+              <h3 class="h2 show__title">
+                {p.data.title}
+                <ArrowUpRight aria-hidden="true" />
+              </h3>
+              <span class="dim show__desc">{p.data.description}</span>
+              <span class="tags">{p.data.stack.slice(0, 4).map((s) => <span class="tag tag--plain">{s}</span>)}</span>
+              <span class="show__more mono">{t('Read how it works', 'Ayrıntılı anlatımı oku')} <ArrowRight aria-hidden="true" /></span>
+            </span>
+          </a>
+        ))
+      }
+    </div>
+    <div class="show__bar" data-show-bar>
+      <span class="show__ctl">
+        <button type="button" data-show-prev aria-label={t('Previous project', 'Önceki proje')}><ChevronLeft size={18} aria-hidden="true" /></button>
+        <button type="button" data-show-toggle data-pause={t('Pause slideshow', 'Slayt gösterisini duraklat')} data-play={t('Play slideshow', 'Slayt gösterisini oynat')} aria-label={t('Pause slideshow', 'Slayt gösterisini duraklat')}>
+          <Pause class="show__pause" size={15} aria-hidden="true" />
+          <Play class="show__play" size={15} aria-hidden="true" />
+        </button>
+        <button type="button" data-show-next aria-label={t('Next project', 'Sonraki proje')}><ChevronRight size={18} aria-hidden="true" /></button>
+      </span>
+    </div>
+  </div>
+
+  <ol class="show__index">
+    {
+      projects.map((p, i) => (
+        <li>
+          <a href={href.project(p.id)} class:list={['show__row', { 'is-on': i === 0 }]} data-show-row>
+            <span class="show__no mono">{no(i + 1)}</span>
+            <span class="show__name">{p.data.title}</span>
+            <span class="show__cat mono">{label(p.data.category, lang)}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<style>
+  .show {
+    display: grid;
+    gap: var(--s-7);
+  }
+  .show__main {
+    min-width: 0;
+    touch-action: pan-y;
+  }
+  /* Slides share one grid cell, so the tallest one sets the height and nothing jumps. */
+  .show__stage {
+    display: grid;
+  }
+  .show__slide {
+    grid-area: 1 / 1;
+    display: grid;
+    align-content: start;
+    gap: var(--s-4);
+    min-width: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 600ms var(--ease-out),
+      visibility 0s 600ms;
+  }
+  .show__slide.is-on {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 600ms var(--ease-out);
+  }
+  .show__media {
+    display: block;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--r-2);
+    background: var(--bg-2);
+    transition: border-color var(--t-med);
+  }
+  .show__slide:hover .show__media {
+    border-color: var(--accent-line);
+  }
+  .show__media :global(img),
+  .show__media :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.035);
+    transition: transform 1200ms var(--ease-out);
+  }
+  .show__slide.is-on .show__media :global(img) {
+    transform: none;
+  }
+  .show__body {
+    display: grid;
+    gap: var(--s-3);
+    transform: translateY(10px);
+    transition: transform 700ms var(--ease-out);
+  }
+  .show__slide.is-on .show__body {
+    transform: none;
+  }
+  .show__title {
+    font-size: clamp(1.5rem, 1.1rem + 1.3vw, 2.125rem);
+    transition: color var(--t-fast);
+  }
+  .show__title :global(svg) {
+    display: inline-block;
+    width: 0.6em;
+    height: 0.6em;
+    margin-left: 0.15em;
+    color: var(--text-3);
+    transition:
+      color var(--t-fast),
+      transform var(--t-med) var(--ease-out);
+  }
+  .show__slide:hover .show__title,
+  .show__slide:hover .show__title :global(svg) {
+    color: var(--accent-strong);
+  }
+  .show__slide:hover .show__title :global(svg) {
+    transform: translate(2px, -2px);
+  }
+  .show__desc {
+    max-width: 60ch;
+  }
+
+  .show__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: var(--s-2);
+    font-size: var(--fs-xs);
+    color: var(--accent-strong);
+  }
+  .show__more :global(svg) {
+    width: 14px;
+    height: 14px;
+    transition: transform var(--t-med) var(--ease-out);
+  }
+  .show__slide:hover .show__more :global(svg) {
+    transform: translateX(3px);
+  }
+
+  /* Controls */
+  .show__bar {
+    display: flex;
+    margin-top: var(--s-5);
+  }
+  :global(html:not(.js)) .show__bar {
+    display: none;
+  }
+  .show__ctl {
+    display: flex;
+    flex: none;
+    gap: 4px;
+  }
+  .show__ctl button {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-2);
+    color: var(--text-2);
+    cursor: pointer;
+    transition:
+      color var(--t-fast),
+      border-color var(--t-fast);
+  }
+  .show__ctl button:hover {
+    color: var(--text);
+    border-color: var(--line-strong);
+  }
+  .show :global(.show__play),
+  .show.is-paused :global(.show__pause) {
+    display: none;
+  }
+  .show.is-paused :global(.show__play) {
+    display: block;
+  }
+
+  /* Index of all projects */
+  .show__index {
+    list-style: none;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .show__index li {
+    border-bottom: 1px solid var(--line);
+  }
+  .show__row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    align-content: center;
+    gap: 2px var(--s-2);
+    height: 100%;
+    padding: 0.8rem var(--s-3) 0.8rem var(--s-4);
+    transition: background var(--t-med);
+  }
+  .show__row::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: -1px;
+    bottom: -1px;
+    width: 2px;
+    background: var(--accent);
+    transform: scaleY(0);
+    transition: transform var(--t-med) var(--ease-out);
+  }
+  .show__no {
+    grid-row: span 2;
+    padding-top: 0.2rem;
+    font-size: var(--fs-xs);
+    color: var(--text-3);
+    transition: color var(--t-fast);
+  }
+  .show__name {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--text-2);
+    transition: color var(--t-fast);
+  }
+  .show__cat {
+    font-size: var(--fs-2xs);
+    color: var(--text-3);
+  }
+  .show__row.is-on {
+    background: linear-gradient(90deg, var(--accent-wash), transparent);
+  }
+  .show__row.is-on::before {
+    transform: none;
+  }
+  .show__row.is-on .show__no {
+    color: var(--accent);
+  }
+  .show__row.is-on .show__name,
+  .show__row:hover .show__name {
+    color: var(--text);
+  }
+  @media (max-width: 999px) {
+    :global(html.js) .show__index {
+      display: none;
+    }
+  }
+  @media (min-width: 1000px) {
+    .show {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    }
+    .show__index {
+      display: grid;
+      grid-auto-rows: 1fr;
+    }
+  }
+  /* Slides still change (there is a pause button), but without zooming, sliding or fading. */
+  @media (prefers-reduced-motion: reduce) {
+    .show__slide,
+    .show__body,
+    .show__media :global(img) {
+      transform: none;
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-show]').forEach((root) => {
+    const slides = [...root.querySelectorAll<HTMLElement>('[data-show-slide]')];
+    const rows = [...root.querySelectorAll<HTMLElement>('[data-show-row]')];
+    const toggle = root.querySelector<HTMLButtonElement>('[data-show-toggle]')!;
+    const stage = root.querySelector<HTMLElement>('[data-show-stage]')!;
+    let at = 0;
+    let paused = false;
+    const hold = { hover: false, focus: false, away: true };
+
+    // An empty animation is the clock: it can be paused and resumed where it left off.
+    let clock: Animation | undefined;
+    const held = () => paused || hold.hover || hold.focus || hold.away;
+    const restart = () => {
+      if (clock) clock.onfinish = null;
+      clock?.cancel();
+      clock = root.animate(null, Number(root.dataset.seconds) * 1000);
+      clock.onfinish = () => go(at + 1);
+      if (held()) clock.pause();
+    };
+    const sync = () => {
+      if (held()) clock?.pause();
+      else if (clock?.playState === 'paused') clock.play();
+      root.classList.toggle('is-paused', paused);
+      toggle.setAttribute('aria-label', (paused ? toggle.dataset.play : toggle.dataset.pause)!);
+    };
+    const go = (n: number) => {
+      at = (n + slides.length) % slides.length;
+      slides.forEach((s, i) => s.classList.toggle('is-on', i === at));
+      rows.forEach((r, i) => r.classList.toggle('is-on', i === at));
+      restart();
+    };
+
+    root.querySelector('[data-show-prev]')!.addEventListener('click', () => go(at - 1));
+    root.querySelector('[data-show-next]')!.addEventListener('click', () => go(at + 1));
+    toggle.addEventListener('click', () => {
+      paused = !paused;
+      restart();
+      sync();
+    });
+    rows.forEach((r, i) => {
+      r.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && i !== at && go(i));
+      r.addEventListener('focus', () => i !== at && go(i));
+    });
+
+    // Hold the clock while someone is reading: pointer over a slide or the index, or keyboard focus on a link.
+    [stage, root.querySelector<HTMLElement>('.show__index')!].forEach((el) => {
+      el.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        hold.hover = true;
+        sync();
+      });
+      el.addEventListener('pointerleave', () => {
+        hold.hover = false;
+        sync();
+      });
+    });
+    root.addEventListener('focusin', (e) => {
+      hold.focus = (e.target as HTMLElement).matches('a:focus-visible');
+      sync();
+    });
+    root.addEventListener('focusout', () => {
+      hold.focus = false;
+      sync();
+    });
+    new IntersectionObserver(
+      ([entry]) => {
+        hold.away = !entry.isIntersecting;
+        sync();
+      },
+      { threshold: 0.25 },
+    ).observe(stage);
+
+    // Swipe on touch screens.
+    let x = 0;
+    let y = 0;
+    stage.addEventListener('touchstart', (e) => ({ clientX: x, clientY: y } = e.touches[0]), { passive: true });
+    stage.addEventListener(
+      'touchend',
+      (e) => {
+        const dx = e.changedTouches[0].clientX - x;
+        const dy = e.changedTouches[0].clientY - y;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) go(at + (dx < 0 ? 1 : -1));
+      },
+      { passive: true },
+    );
+
+    restart();
+    sync();
+  });
+</script>

@@ -51,6 +51,26 @@ test.describe('responsive: no horizontal overflow', () => {
   }
 });
 
+test('project slideshow: advances, pauses and links to the project', async ({ page }) => {
+  await page.goto('/');
+  const show = page.locator('[data-show]');
+  const now = show.locator('.show__row.is-on .show__no');
+  await show.locator('[data-show-stage]').scrollIntoViewIfNeeded();
+  await page.mouse.move(2, 2);
+  await expect(now).toHaveText('02', { timeout: 9_000 });
+  await show.getByRole('button', { name: 'Pause slideshow' }).click();
+  await expect(show.getByRole('button', { name: 'Play slideshow' })).toBeVisible();
+  await show.getByRole('button', { name: 'Previous project' }).click();
+  await show.getByRole('button', { name: 'Previous project' }).click();
+  await expect(now).toHaveText('09');
+  await page.waitForTimeout(5_500);
+  await expect(now).toHaveText('09');
+  await expect(show.locator('.show__slide.is-on')).toHaveCount(1);
+  const url = await show.locator('.show__slide.is-on').getAttribute('href');
+  await show.locator('.show__slide.is-on').click();
+  await expect(page).toHaveURL(new RegExp(`${url}$`));
+});
+
 test('Turkish header keeps the language switch on screen', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   await page.goto('/tr/');
